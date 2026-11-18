@@ -41,10 +41,15 @@ export function SpoilerGate({
         </div>
       }
     >
-      <p className="pb-2 text-sm leading-relaxed text-muted">
-        If it is yours, we will hide which items have been claimed so nothing is spoiled. If you
-        are buying from it, claims stay visible.
-      </p>
+      <div className="space-y-2 pb-2">
+        <p className="text-sm leading-relaxed text-muted">
+          If it is yours, we will hide which items have been claimed so nothing is spoiled. If you
+          are buying from it, claims stay visible.
+        </p>
+        <p className="text-xs leading-relaxed text-muted/80">
+          You can change this later from the wishlist page or in its settings.
+        </p>
+      </div>
     </Modal>
   );
 }

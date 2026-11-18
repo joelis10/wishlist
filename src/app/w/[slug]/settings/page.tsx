@@ -1,10 +1,13 @@
+import { cookies } from "next/headers";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { requireViewer } from "@/lib/auth";
+import { claimsCookieName, claimsModeFromCookie } from "@/lib/claims";
 import { absoluteUrl } from "@/lib/env";
 import { getWishlistAccess, getWishlistBySlug, listShares } from "@/lib/wishlists";
 import { deleteWishlistAction } from "@/app/actions/wishlists";
 import { ChevronLeftIcon, TrashIcon } from "@/components/icons";
+import { ClaimsViewToggle } from "@/components/claims-view-toggle";
 import { ConfirmForm } from "@/components/confirm-form";
 import { CopyLink } from "@/components/copy-link";
 import { ShareManager } from "@/components/share-manager";
@@ -27,6 +30,11 @@ export default async function WishlistSettingsPage({ params }: PageProps) {
   if (!access?.canManage) notFound();
 
   const shares = listShares(wishlist.id);
+  const cookieStore = await cookies();
+  const claimsMode = claimsModeFromCookie(
+    cookieStore.get(claimsCookieName(wishlist.id))?.value,
+    access.isOwner,
+  );
 
   return (
     <div
@@ -58,6 +66,25 @@ export default async function WishlistSettingsPage({ params }: PageProps) {
           Choose whether someone can view or edit items. Only you can change these settings.
         </p>
         <ShareManager wishlistId={wishlist.id} shares={shares} />
+      </section>
+
+      <section className="mt-12 border-t border-line pt-7">
+        <h2 className="mb-2 text-xl">Claims</h2>
+        <p className="mb-4 text-sm leading-relaxed text-muted">
+          Owner view hides claimed items to keep surprises intact. Guest view shows claims the way a
+          buyer sees them.
+        </p>
+        <div className="flex flex-wrap items-center justify-between gap-4 rounded-xl border border-line bg-raised/60 px-3.5 py-3">
+          <div>
+            <p className="text-sm font-medium text-ink">View this wishlist as</p>
+            <p className="mt-0.5 text-xs text-muted">Stored in this browser.</p>
+          </div>
+          <ClaimsViewToggle
+            wishlistId={wishlist.id}
+            wishlistSlug={wishlist.slug}
+            asGuest={claimsMode === "guest"}
+          />
+        </div>
       </section>
 
       <section className="mt-12 border-t border-line pt-7">

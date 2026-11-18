@@ -170,7 +170,7 @@ export default async function WishlistPage({ params }: PageProps) {
           viewerName={viewer?.username ?? null}
           preferredCurrency={preferredCurrency}
           rates={rates}
-          showClaimedToggle={!access.isOwner}
+          showClaimedToggle={showClaims}
         />
       </div>
 
