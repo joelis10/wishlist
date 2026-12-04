@@ -77,7 +77,6 @@ export function CopyItemSection({
         </p>
       ) : null}
 
-      <p className="text-xs text-muted">Copies the saved item details. Claim status is not copied.</p>
       <FormMessage state={state} />
     </form>
   );

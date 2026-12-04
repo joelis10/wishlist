@@ -75,7 +75,7 @@ export default async function EditItemPage({ params }: PageProps) {
       <section className="mt-10 border-t border-line pt-6">
         <h2 className="mb-2 text-xl">Copy item</h2>
         <p className="mb-4 text-sm text-muted">
-          Copy this item to another wishlist you own or can edit.
+          Copy this item to another wishlist you own or can edit. Claim status is not copied.
         </p>
         <CopyItemSection
           itemId={item.id}

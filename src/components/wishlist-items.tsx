@@ -3,7 +3,7 @@
 import { useDeferredValue, useEffect, useMemo, useState } from "react";
 import { convertCents, type ExchangeRates } from "@/lib/fx";
 import type { Item } from "@/lib/items";
-import { ChevronDownIcon, FilterIcon, SearchIcon } from "./icons";
+import { FilterIcon, SearchIcon } from "./icons";
 import { ItemCard } from "./item-card";
 import { Modal } from "./modal";
 
@@ -194,21 +194,18 @@ export function WishlistItems({
               </span>
             ) : null}
           </button>
-          <div className="relative">
-            <select
-              value={sort}
-              onChange={(event) => setSort(event.target.value as SortKey)}
-              className="toolbar-pill w-auto cursor-pointer appearance-none py-0 pl-3.5 pr-10 outline-none"
-              aria-label="Sort items"
-            >
-              <option value="newest">Newest first</option>
-              <option value="oldest">Oldest first</option>
-              <option value="price-asc">Price: low to high</option>
-              <option value="price-desc">Price: high to low</option>
-              <option value="domain">Site: A–Z</option>
-            </select>
-            <ChevronDownIcon className="pointer-events-none absolute right-4 top-1/2 size-4 -translate-y-1/2 text-muted" />
-          </div>
+          <select
+            value={sort}
+            onChange={(event) => setSort(event.target.value as SortKey)}
+            className="toolbar-pill w-auto cursor-pointer appearance-none py-0 pl-3.5 pr-10 outline-none"
+            aria-label="Sort items"
+          >
+            <option value="newest">Newest first</option>
+            <option value="oldest">Oldest first</option>
+            <option value="price-asc">Price: low to high</option>
+            <option value="price-desc">Price: high to low</option>
+            <option value="domain">Site: A–Z</option>
+          </select>
         </div>
       </div>
 
