@@ -28,14 +28,16 @@ A small, self-hosted wishlist app. One container, one SQLite database, no extern
 - Accounts with persistent sessions and a private set of wishlists. Nothing is published to a central directory.
 - Every wishlist has a secret, unguessable link from the moment it is created. Share the link, or share directly with another account as **View only** or **Can edit**.
 - Direct shares appear in **Shared with me** immediately and send a notification when the recipient has notifications enabled.
+- Copy any item to another wishlist you own or can edit. A warning appears if the destination already contains an item with the same name.
+- Recoverable deletes: deleted items disappear for the owner, stay visible to other people for 14 days with a clear deleted state, and can be restored or permanently removed in the wishlist settings.
 - Wishlist images, descriptions, custom accent colours, optional recurring end dates, item search, price/site filters and sorting.
 - Items added from a product link. An on-demand scraper suggests title, description, price and images with available alt/title labels; every suggestion can be selected or ignored before the item is saved.
 - Optional official eBay Browse API support, since eBay blocks direct page scraping.
 - Approximate display-currency conversions. GBP is the default; guests and signed-in users can choose another currency in Settings. Price filters use the converted value.
 - Light, dark or system theme. Guests keep it in a cookie; signed-in users keep it on their account across devices.
-- Guest claims with a name, plus a spoiler prompt before a wishlist opens.
-- A **Show claimed** filter on wishlists you don't own, with claimed items visible by default.
-- Installable PWA with Android share-sheet support. No native Android app is needed.
+- Guest claims with a name, plus a spoiler prompt before a wishlist opens. Owners can switch between owner and guest views in the wishlist settings.
+- A **Show claimed** filter in guest view, with claimed items visible by default.
+- Installable PWA with an install banner and Android share-sheet support. No native Android app is needed. The shared link opens the add flow with a destination wishlist picker.
 - Web Push registration, a test notification and direct-share notifications.
 - Daily background jobs for price/stock refreshes and exchange rates.
 - Link previews with the wishlist photo, title and item count. Wishlist pages are marked `noindex` and are not listed anywhere.
@@ -65,9 +67,12 @@ If you expose the container directly, set `APP_PORT` and use `http://server-ip:3
 - Signed-in users who open a shared link save it to **Shared with me** automatically. Guests save it in their browser instead; a short note explains that those saves are browser-only until they sign in or register, and they move into the account when they do.
 - Direct shares can be **View only** or **Can edit**. Viewers can open the list and claim items. Editors can also add and edit items. Only the owner can change wishlist details, manage shares or delete the wishlist.
 - If the recipient has notifications enabled, sharing a wishlist with them sends a notification with the wishlist link.
+- When adding an item from a shared link, use the **Destination wishlist** dropdown above the URL field to change where it will be saved. The URL is kept when you switch.
+- Open an item editor to copy the item to another wishlist you own or can edit. The item's details are copied, but its claim status is not. You will get a warning before creating an item with a duplicate name.
 - On the first visit to a wishlist, guests are asked whether it belongs to them. Owners get a spoiler-free view; buyers see claims.
 - Claiming an item requires a name so other guests know it has been bought. Claims are atomic: two people cannot claim the same item.
-- On wishlists you do not own, **Show claimed** toggles bought items in or out of the list. It defaults to on and is hidden on your own wishlists.
+- The **Claims** section in Wishlist settings switches your view between **Owner** and **Guest**. Guest view shows which items have been claimed, but asks for confirmation before switching. The **Show claimed** filter appears only in guest view and defaults to on.
+- Deleting an item hides it from the owner. Other people with the link can still see it for 14 days, marked as deleted. The owner can restore it or delete it permanently under **Wishlist settings → Deleted items**.
 - Item descriptions are replaced on the card by a custom note when one exists. **View item** opens the full note, description and a link to the original page.
 
 ### Upgrading from an earlier version
@@ -135,7 +140,11 @@ On a large list the first run may take a while; use `SCRAPE_MAX_PER_RUN` to cap 
 
 ## PWA and notifications
 
-On Android, open the site in Chrome and choose **Install app** or **Add to Home screen**. Once installed, sharing a link from another app shows **Wishlist** in the share sheet. The link opens the add-item flow for your default wishlist, or a wishlist picker if none is set. The default wishlist is configured in **Settings**.
+On Android, open the site in Chrome and choose **Install app** or **Add to Home screen**. **My wishlists** also shows an install banner when Wishlist is not already installed; it includes an install button and can be dismissed. If the browser does not offer an install prompt, the banner explains how to add Wishlist from the browser menu.
+
+The install prompt requires HTTPS, or localhost during development. A plain HTTP address such as a local IP will not offer it.
+
+Once installed, sharing a link from another app shows **Wishlist** in the share sheet. The link opens the add-item flow with a destination picker, defaulting to your default wishlist. The default wishlist is configured in **Settings**.
 
 iOS can install the PWA, but iOS does not support web share targets, so the share-sheet shortcut is Android-only. No native app is required or included.
 
@@ -158,7 +167,7 @@ Restore with the same command in reverse while the app is stopped.
 
 ## Deploying with Docker on your server
 
-The GitHub Actions workflow builds multi-architecture (`linux/amd64` and `linux/arm64`) images and publishes them to `ghcr.io/joelis10/wishlist`.
+The GitHub Actions workflow builds `linux/amd64` images and publishes them to `ghcr.io/joelis10/wishlist`. Pushing a version tag such as `v1.0.0` builds the image and creates a GitHub Release. Main-branch commits do not publish images automatically.
 
 On the server:
 
@@ -182,6 +191,15 @@ docker compose up -d --no-build
 ```
 
 If you prefer to build on the server instead of pulling, use `docker compose up -d --build` (the Dockerfile is in the same repository).
+
+To publish a release from the repository, tag the release commit and push the tag:
+
+```bash
+git tag v1.0.0
+git push origin v1.0.0
+```
+
+The tag build updates the versioned image tags and `latest`, and creates a GitHub Release in the repository's Releases tab.
 
 This repository is public, so GitHub Actions builds and the GHCR image are free. Keep the image package public in GitHub to allow anonymous pulls. On a private fork, either make the package public or log the server into `ghcr.io` with a token that has `read:packages`.
 
