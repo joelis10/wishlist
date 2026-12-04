@@ -2,10 +2,11 @@ import Link from "next/link";
 import { notFound } from "next/navigation";
 import { requireViewer } from "@/lib/auth";
 import { accentStyle } from "@/lib/accent";
-import { getItem } from "@/lib/items";
-import { getWishlistAccess, getWishlistBySlug } from "@/lib/wishlists";
+import { getItem, listItems } from "@/lib/items";
+import { getWishlistAccess, getWishlistBySlug, listEditableWishlists } from "@/lib/wishlists";
 import { updateItemAction } from "@/app/actions/items";
 import { ChevronLeftIcon } from "@/components/icons";
+import { CopyItemSection } from "@/components/copy-item-section";
 import { DeleteItemForm } from "@/components/delete-item-form";
 import { ItemForm } from "@/components/item-form";
 
@@ -33,6 +34,14 @@ export default async function EditItemPage({ params }: PageProps) {
   // Keep claims hidden from the owner. Editors can still see and clear them.
   const claimedByName =
     !access.isOwner && item.claimedAt ? item.claimedByName : null;
+  const copyTargets = listEditableWishlists(viewer.id)
+    .filter((candidate) => candidate.id !== wishlist.id)
+    .map((candidate) => ({
+      id: candidate.id,
+      slug: candidate.slug,
+      title: candidate.title,
+      itemTitles: listItems(candidate.id).map((targetItem) => targetItem.title),
+    }));
 
   return (
     <div
@@ -62,6 +71,19 @@ export default async function EditItemPage({ params }: PageProps) {
           imageUrl: item.imageUrl || "",
         }}
       />
+
+      <section className="mt-10 border-t border-line pt-6">
+        <h2 className="mb-2 text-xl">Copy item</h2>
+        <p className="mb-4 text-sm text-muted">
+          Copy this item to another wishlist you own or can edit.
+        </p>
+        <CopyItemSection
+          itemId={item.id}
+          itemTitle={item.title}
+          sourceWishlistId={wishlist.id}
+          targets={copyTargets}
+        />
+      </section>
 
       {access.isOwner ? (
         <div className="mt-10 border-t border-line pt-6">

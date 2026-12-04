@@ -158,11 +158,11 @@ export const SparkleIcon = (props: Props) => (
   </Base>
 );
 
-export const MoreIcon = (props: Props) => (
+export const DownloadIcon = (props: Props) => (
   <Base {...props}>
-    <circle cx="5" cy="12" r="1.2" fill="currentColor" stroke="none" />
-    <circle cx="12" cy="12" r="1.2" fill="currentColor" stroke="none" />
-    <circle cx="19" cy="12" r="1.2" fill="currentColor" stroke="none" />
+    <path d="M12 3v12" />
+    <path d="m7 10 5 5 5-5" />
+    <path d="M5 21h14" />
   </Base>
 );
 

@@ -59,7 +59,7 @@ export default async function SettingsPage() {
 
           <section className="mt-12 border-t border-line pt-7">
             <form action={logoutAction}>
-              <button type="submit" className="btn btn-secondary btn-sm">
+              <button type="submit" className="btn btn-danger-ghost btn-sm">
                 <LogoutIcon className="size-4" />
                 Sign out
               </button>

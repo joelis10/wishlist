@@ -2,7 +2,7 @@
 
 import { useDeferredValue, useEffect, useMemo, useState } from "react";
 import { convertCents, type ExchangeRates } from "@/lib/fx";
-import type { CopyTarget, Item } from "@/lib/items";
+import type { Item } from "@/lib/items";
 import { ChevronDownIcon, FilterIcon, SearchIcon } from "./icons";
 import { ItemCard } from "./item-card";
 import { Modal } from "./modal";
@@ -16,7 +16,6 @@ type Props = {
   canEdit: boolean;
   canClaim: boolean;
   showClaims: boolean;
-  copyTargets: CopyTarget[];
   viewerName: string | null;
   preferredCurrency: string;
   rates: ExchangeRates | null;
@@ -47,7 +46,6 @@ export function WishlistItems({
   canEdit,
   canClaim,
   showClaims,
-  copyTargets,
   viewerName,
   preferredCurrency,
   rates,
@@ -200,7 +198,7 @@ export function WishlistItems({
             <select
               value={sort}
               onChange={(event) => setSort(event.target.value as SortKey)}
-              className="toolbar-pill w-auto cursor-pointer appearance-none py-0 pl-3.5 pr-9 outline-none"
+              className="toolbar-pill w-auto cursor-pointer appearance-none py-0 pl-3.5 pr-10 outline-none"
               aria-label="Sort items"
             >
               <option value="newest">Newest first</option>
@@ -209,7 +207,7 @@ export function WishlistItems({
               <option value="price-desc">Price: high to low</option>
               <option value="domain">Site: A–Z</option>
             </select>
-            <ChevronDownIcon className="pointer-events-none absolute right-3 top-1/2 size-4 -translate-y-1/2 text-muted" />
+            <ChevronDownIcon className="pointer-events-none absolute right-4 top-1/2 size-4 -translate-y-1/2 text-muted" />
           </div>
         </div>
       </div>
@@ -232,7 +230,6 @@ export function WishlistItems({
                 canEdit={canEdit}
                 canClaim={canClaim}
                 showClaims={showClaims}
-                copyTargets={copyTargets}
                 viewerName={viewerName}
                 preferredCurrency={preferredCurrency}
                 rates={rates}

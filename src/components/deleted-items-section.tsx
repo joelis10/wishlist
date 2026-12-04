@@ -1,12 +1,9 @@
-"use client";
-
-import { useState } from "react";
 import {
   permanentlyDeleteItemAction,
   restoreItemAction,
 } from "@/app/actions/items";
 import { ConfirmForm } from "./confirm-form";
-import { TrashIcon } from "./icons";
+import { ChevronDownIcon, TrashIcon } from "./icons";
 
 type DeletedItem = {
   id: number;
@@ -21,8 +18,6 @@ export function DeletedItemsSection({
   wishlistId: number;
   items: DeletedItem[];
 }) {
-  const [show, setShow] = useState(false);
-
   if (items.length === 0) {
     return (
       <p className="text-sm text-muted">
@@ -32,50 +27,38 @@ export function DeletedItemsSection({
   }
 
   return (
-    <div className="space-y-3">
-      <label className="flex cursor-pointer items-center justify-between gap-4 rounded-xl border border-line bg-raised/60 px-3.5 py-3">
+    <details className="group rounded-xl border border-line bg-surface">
+      <summary className="flex cursor-pointer list-none items-center justify-between gap-4 px-3.5 py-3 [&::-webkit-details-marker]:hidden">
         <span>
           <span className="block text-sm font-medium text-ink">Show deleted items</span>
           <span className="mt-0.5 block text-xs text-muted">
             {items.length} deleted {items.length === 1 ? "item" : "items"} can be restored.
           </span>
         </span>
-        <span className="relative inline-flex h-5 w-9 shrink-0 items-center">
-          <input
-            type="checkbox"
-            role="switch"
-            checked={show}
-            onChange={(event) => setShow(event.target.checked)}
-            className="peer absolute inset-0 z-10 cursor-pointer opacity-0"
-            aria-controls="deleted-items-list"
-          />
-          <span className="pointer-events-none absolute inset-0 rounded-full bg-line transition-colors peer-checked:bg-accent" />
-          <span className="pointer-events-none absolute left-0.5 top-0.5 size-4 rounded-full bg-white shadow-sm ring-1 ring-black/10 transition-transform peer-checked:translate-x-4" />
-        </span>
-      </label>
+        <ChevronDownIcon className="size-4 shrink-0 text-muted transition-transform group-open:rotate-180" />
+      </summary>
 
-      {show ? (
-        <ul
-          id="deleted-items-list"
-          className="divide-y divide-line overflow-hidden rounded-xl border border-dashed border-muted/50"
-        >
-          {items.map((item) => (
-            <li
-              key={item.id}
-              className="flex flex-wrap items-center justify-between gap-3 px-3.5 py-3"
-            >
+      <ul className="space-y-3 border-t border-line p-3">
+        {items.map((item) => (
+          <li
+            key={item.id}
+            className="rounded-xl border border-dashed border-danger/60 bg-danger/5 p-3"
+          >
+            <div className="flex flex-wrap items-center justify-between gap-3">
               <div className="min-w-0">
                 <p className="truncate text-sm font-medium">{item.title}</p>
                 <p className="mt-0.5 text-xs text-muted">Deleted {item.deletedLabel}</p>
               </div>
-              <div className="flex shrink-0 items-center gap-2">
-                <form action={restoreItemAction}>
-                  <input type="hidden" name="wishlistId" value={wishlistId} />
-                  <input type="hidden" name="itemId" value={item.id} />
-                  <button type="submit" className="btn btn-secondary btn-sm">
-                    Restore
-                  </button>
-                </form>
+              <div className="flex shrink-0 flex-wrap items-center gap-2">
+                <ConfirmForm
+                  action={restoreItemAction}
+                  hidden={{ wishlistId, itemId: item.id }}
+                  title="Restore this item?"
+                  description={`“${item.title}” will be visible on the wishlist again.`}
+                  confirmLabel="Restore"
+                  triggerLabel="Restore"
+                  triggerClassName="btn btn-secondary btn-sm"
+                />
                 <ConfirmForm
                   action={permanentlyDeleteItemAction}
                   hidden={{ wishlistId, itemId: item.id }}
@@ -91,10 +74,10 @@ export function DeletedItemsSection({
                   triggerClassName="btn btn-danger-ghost btn-sm"
                 />
               </div>
-            </li>
-          ))}
-        </ul>
-      ) : null}
-    </div>
+            </div>
+          </li>
+        ))}
+      </ul>
+    </details>
   );
 }

@@ -2,14 +2,13 @@
 
 import Link from "next/link";
 import { useRouter } from "next/navigation";
-import { memo, useEffect, useRef, useState, type FormEvent, type KeyboardEvent } from "react";
+import { memo, useState, type FormEvent, type KeyboardEvent } from "react";
 import { claimItemAction } from "@/app/actions/items";
 import { approximateCents, type ExchangeRates } from "@/lib/fx";
-import type { CopyTarget, Item } from "@/lib/items";
+import type { Item } from "@/lib/items";
 import { formatPrice } from "@/lib/money";
 import { displayUrl } from "@/lib/urls";
-import { CopyIcon, GiftIcon, ImageIcon, MoreIcon, PencilIcon, TrashIcon } from "./icons";
-import { CopyItemModal } from "./copy-item-modal";
+import { GiftIcon, ImageIcon, PencilIcon, TrashIcon } from "./icons";
 import { Modal } from "./modal";
 
 type Props = {
@@ -19,7 +18,6 @@ type Props = {
   canEdit: boolean;
   canClaim: boolean;
   showClaims: boolean;
-  copyTargets: CopyTarget[];
   viewerName: string | null;
   preferredCurrency: string;
   rates: ExchangeRates | null;
@@ -32,7 +30,6 @@ export const ItemCard = memo(function ItemCard({
   canEdit,
   canClaim,
   showClaims,
-  copyTargets,
   viewerName,
   preferredCurrency,
   rates,
@@ -43,13 +40,9 @@ export const ItemCard = memo(function ItemCard({
   const [name, setName] = useState("");
   const [error, setError] = useState<string | null>(null);
   const [pending, setPending] = useState(false);
-  const [menuOpen, setMenuOpen] = useState(false);
-  const [copyOpen, setCopyOpen] = useState(false);
-  const menuRef = useRef<HTMLDivElement>(null);
 
   const claimed = showClaims && Boolean(item.claimedAt);
   const isDeleted = Boolean(item.deletedAt);
-  const canCopy = !isDeleted && copyTargets.length > 0;
   const price = formatPrice(item.priceCents, item.currency);
   const approxCents = approximateCents(
     item.priceCents,
@@ -57,22 +50,6 @@ export const ItemCard = memo(function ItemCard({
     preferredCurrency,
     rates,
   );
-
-  useEffect(() => {
-    if (!menuOpen) return;
-    function handlePointer(event: MouseEvent) {
-      if (!menuRef.current?.contains(event.target as Node)) setMenuOpen(false);
-    }
-    function handleKey(event: globalThis.KeyboardEvent) {
-      if (event.key === "Escape") setMenuOpen(false);
-    }
-    document.addEventListener("pointerdown", handlePointer);
-    document.addEventListener("keydown", handleKey);
-    return () => {
-      document.removeEventListener("pointerdown", handlePointer);
-      document.removeEventListener("keydown", handleKey);
-    };
-  }, [menuOpen]);
 
   function openView() {
     setViewOpen(true);
@@ -135,13 +112,9 @@ export const ItemCard = memo(function ItemCard({
         aria-label={`View details for ${item.title}`}
         onClick={openView}
         onKeyDown={handleCardKeyDown}
-        className={`card relative flex cursor-pointer gap-3 p-3 transition duration-200 hover:-translate-y-0.5 hover:border-accent/30 hover:shadow-lift sm:gap-4 sm:p-4 ${
-          isDeleted ? "border-dashed border-muted/60" : ""
-        } ${menuOpen ? "z-20" : ""}`}
-        onContextMenu={(event) => {
-          event.preventDefault();
-          setMenuOpen(true);
-        }}
+        className={`card flex cursor-pointer gap-3 p-3 transition duration-200 hover:-translate-y-0.5 hover:shadow-lift sm:gap-4 sm:p-4 ${
+          isDeleted ? "border-dashed border-danger/60 hover:border-danger/70" : "hover:border-accent/30"
+        }`}
       >
         <div className="relative size-20 shrink-0 overflow-hidden rounded-xl bg-raised sm:size-24">
           <ImageIcon className="absolute inset-0 m-auto size-6 text-muted/50" />
@@ -164,70 +137,9 @@ export const ItemCard = memo(function ItemCard({
         <div className="min-w-0 flex-1">
           <div className="flex flex-col gap-3 sm:flex-row sm:items-start sm:gap-4">
             <div className="min-w-0 flex-1">
-              <div className="flex items-start justify-between gap-2">
-                <h3 className="line-clamp-2 text-[15px] font-semibold leading-snug text-ink sm:text-base">
-                  {item.title}
-                </h3>
-                <div ref={menuRef} className="relative -mr-1 -mt-1 shrink-0">
-                  <button
-                    type="button"
-                    className="rounded-full p-1.5 text-muted transition hover:bg-raised hover:text-ink"
-                    aria-label={`Actions for ${item.title}`}
-                    aria-haspopup="menu"
-                    aria-expanded={menuOpen}
-                    onClick={(event) => {
-                      event.stopPropagation();
-                      setMenuOpen((current) => !current);
-                    }}
-                  >
-                    <MoreIcon className="size-4" />
-                  </button>
-                  {menuOpen ? (
-                    <div
-                      role="menu"
-                      className="absolute right-0 top-full z-30 mt-1 w-52 rounded-xl border border-line bg-surface p-1 shadow-lift"
-                      onClick={(event) => event.stopPropagation()}
-                    >
-                      <button
-                        type="button"
-                        role="menuitem"
-                        className="menu-link flex w-full items-center gap-2 text-left"
-                        onClick={() => {
-                          setMenuOpen(false);
-                          openView();
-                        }}
-                      >
-                        View item
-                      </button>
-                      {canCopy ? (
-                        <button
-                          type="button"
-                          role="menuitem"
-                          className="menu-link flex w-full items-center gap-2 text-left"
-                          onClick={() => {
-                            setMenuOpen(false);
-                            setCopyOpen(true);
-                          }}
-                        >
-                          <CopyIcon className="size-4" />
-                          Copy to wishlist…
-                        </button>
-                      ) : null}
-                      {canEdit && !isDeleted ? (
-                        <Link
-                          role="menuitem"
-                          href={`/w/${wishlistSlug}/items/${item.id}/edit`}
-                          className="menu-link flex w-full items-center gap-2 text-left"
-                          onClick={(event) => event.stopPropagation()}
-                        >
-                          <PencilIcon className="size-4" />
-                          Edit item
-                        </Link>
-                      ) : null}
-                    </div>
-                  ) : null}
-                </div>
-              </div>
+              <h3 className="line-clamp-2 text-[15px] font-semibold leading-snug text-ink sm:text-base">
+                {item.title}
+              </h3>
 
               {item.note ? (
                 <p className="mt-0.5 line-clamp-2 border-l-2 border-accent/40 pl-2 text-sm italic leading-relaxed text-ink/80">
@@ -241,7 +153,7 @@ export const ItemCard = memo(function ItemCard({
 
               <div className="mt-1.5 flex flex-wrap items-center gap-1.5">
                 {isDeleted ? (
-                  <span className="inline-flex items-center gap-1 rounded-full border border-dashed border-muted/60 bg-raised/60 px-2 py-0.5 text-[11px] font-medium text-muted">
+                  <span className="inline-flex items-center gap-1 rounded-full border border-dashed border-danger/60 bg-danger/5 px-2 py-0.5 text-[11px] font-medium text-danger">
                     <TrashIcon className="size-3" />
                     Deleted
                   </span>
@@ -385,7 +297,7 @@ export const ItemCard = memo(function ItemCard({
             ) : null}
 
             {isDeleted ? (
-              <div className="rounded-xl border border-dashed border-line bg-raised/60 px-3.5 py-3 text-sm leading-relaxed text-muted">
+              <div className="rounded-xl border border-dashed border-danger/40 bg-danger/5 px-3.5 py-3 text-sm leading-relaxed text-muted">
                 The wishlist owner deleted this item, so they may not want it anymore.
               </div>
             ) : null}
@@ -401,16 +313,6 @@ export const ItemCard = memo(function ItemCard({
             ) : null}
           </div>
         </Modal>
-      ) : null}
-
-      {copyOpen ? (
-        <CopyItemModal
-          itemId={item.id}
-          itemTitle={item.title}
-          sourceWishlistId={wishlistId}
-          targets={copyTargets}
-          onClose={() => setCopyOpen(false)}
-        />
       ) : null}
 
       {claimOpen ? (

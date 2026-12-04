@@ -33,6 +33,7 @@ export type CopyTarget = {
   id: number;
   slug: string;
   title: string;
+  itemTitles: string[];
 };
 
 export type ItemInput = {
