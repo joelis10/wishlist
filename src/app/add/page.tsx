@@ -17,8 +17,10 @@ export default async function AddPickerPage({ searchParams }: PageProps) {
   const viewer = await requireViewer(nextPath);
   const wishlists = listEditableWishlists(viewer.id);
 
-  if (wishlists.length === 1 && url) {
-    redirect(`/w/${wishlists[0].slug}/add?url=${encodeURIComponent(url)}`);
+  if (url && wishlists.length > 0) {
+    const destination =
+      wishlists.find((candidate) => candidate.id === viewer.defaultWishlistId) ?? wishlists[0];
+    redirect(`/w/${destination.slug}/add?url=${encodeURIComponent(url)}`);
   }
 
   const suffix = url ? `?url=${encodeURIComponent(url)}` : "";

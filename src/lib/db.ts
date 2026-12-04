@@ -211,6 +211,27 @@ function migrate(db: DatabaseSync) {
 
       db.exec("PRAGMA user_version = 4;");
       db.exec("COMMIT");
+      version = 4;
+    } catch (error) {
+      db.exec("ROLLBACK");
+      throw error;
+    }
+  }
+
+  if (version < 5) {
+    db.exec("BEGIN");
+    try {
+      const itemColumns = db.prepare("PRAGMA table_info(items)").all() as unknown as {
+        name: string;
+      }[];
+      if (!itemColumns.some((column) => column.name === "deleted_at")) {
+        db.exec("ALTER TABLE items ADD COLUMN deleted_at TEXT;");
+      }
+      db.exec(
+        "CREATE INDEX IF NOT EXISTS items_deleted ON items(wishlist_id, deleted_at);",
+      );
+      db.exec("PRAGMA user_version = 5;");
+      db.exec("COMMIT");
     } catch (error) {
       db.exec("ROLLBACK");
       throw error;

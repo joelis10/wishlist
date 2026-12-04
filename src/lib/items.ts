@@ -20,6 +20,19 @@ export type Item = {
   lastCheckedAt: string | null;
   createdAt: string;
   updatedAt: string;
+  deletedAt: string | null;
+};
+
+export const DELETED_ITEM_VISIBLE_MS = 14 * 24 * 60 * 60 * 1000;
+
+export function deletedItemCutoff(): string {
+  return new Date(Date.now() - DELETED_ITEM_VISIBLE_MS).toISOString();
+}
+
+export type CopyTarget = {
+  id: number;
+  slug: string;
+  title: string;
 };
 
 export type ItemInput = {
@@ -51,6 +64,7 @@ type ItemRow = {
   last_checked_at: string | null;
   created_at: string;
   updated_at: string;
+  deleted_at: string | null;
 };
 
 function mapItem(row: ItemRow): Item {
@@ -73,12 +87,24 @@ function mapItem(row: ItemRow): Item {
     lastCheckedAt: row.last_checked_at,
     createdAt: row.created_at,
     updatedAt: row.updated_at,
+    deletedAt: row.deleted_at,
   };
 }
 
 export function listItems(wishlistId: number): Item[] {
   const rows = getDb()
-    .prepare("SELECT * FROM items WHERE wishlist_id = ? ORDER BY created_at DESC, id DESC")
+    .prepare(
+      "SELECT * FROM items WHERE wishlist_id = ? AND deleted_at IS NULL ORDER BY created_at DESC, id DESC",
+    )
+    .all(wishlistId) as unknown as ItemRow[];
+  return rows.map(mapItem);
+}
+
+export function listDeletedItems(wishlistId: number): Item[] {
+  const rows = getDb()
+    .prepare(
+      "SELECT * FROM items WHERE wishlist_id = ? AND deleted_at IS NOT NULL ORDER BY deleted_at DESC, id DESC",
+    )
     .all(wishlistId) as unknown as ItemRow[];
   return rows.map(mapItem);
 }
@@ -93,7 +119,9 @@ export function getItem(id: number): Item | null {
 
 export function countItems(wishlistId: number): number {
   const row = getDb()
-    .prepare("SELECT COUNT(*) AS count FROM items WHERE wishlist_id = ?")
+    .prepare(
+      "SELECT COUNT(*) AS count FROM items WHERE wishlist_id = ? AND deleted_at IS NULL",
+    )
     .get(wishlistId) as { count: number };
   return Number(row.count);
 }
@@ -104,7 +132,9 @@ export function addItem(
 ): { ok: true; id: number } | { ok: false; error: string } {
   return transaction((db) => {
     const count = db
-      .prepare("SELECT COUNT(*) AS count FROM items WHERE wishlist_id = ?")
+      .prepare(
+        "SELECT COUNT(*) AS count FROM items WHERE wishlist_id = ? AND deleted_at IS NULL",
+      )
       .get(wishlistId) as { count: number };
     if (Number(count.count) >= config.maxItemsPerWishlist) {
       return {
@@ -150,7 +180,7 @@ export function updateItem(
         title = ?, url = ?, description = ?, note = ?, price_cents = ?, currency = ?,
         image_url = ?, domain = ?, updated_at = ?
         ${options.unclaim ? ", claimed_at = NULL, claimed_by_user_id = NULL, claimed_by_name = NULL" : ""}
-       WHERE id = ? AND wishlist_id = ?`,
+       WHERE id = ? AND wishlist_id = ? AND deleted_at IS NULL`,
     )
     .run(
       input.title,
@@ -168,10 +198,83 @@ export function updateItem(
   getDb().prepare("UPDATE wishlists SET updated_at = ? WHERE id = ?").run(timestamp, wishlistId);
 }
 
-export function deleteItem(id: number, wishlistId: number): void {
+export function softDeleteItem(id: number, wishlistId: number): void {
+  const timestamp = nowIso();
+  getDb()
+    .prepare(
+      "UPDATE items SET deleted_at = ?, updated_at = ? WHERE id = ? AND wishlist_id = ? AND deleted_at IS NULL",
+    )
+    .run(timestamp, timestamp, id, wishlistId);
+  getDb().prepare("UPDATE wishlists SET updated_at = ? WHERE id = ?").run(timestamp, wishlistId);
+}
+
+export function restoreItem(id: number, wishlistId: number): void {
+  const timestamp = nowIso();
+  getDb()
+    .prepare(
+      "UPDATE items SET deleted_at = NULL, updated_at = ? WHERE id = ? AND wishlist_id = ? AND deleted_at IS NOT NULL",
+    )
+    .run(timestamp, id, wishlistId);
+  getDb().prepare("UPDATE wishlists SET updated_at = ? WHERE id = ?").run(timestamp, wishlistId);
+}
+
+export function permanentlyDeleteItem(id: number, wishlistId: number): void {
   const timestamp = nowIso();
   getDb().prepare("DELETE FROM items WHERE id = ? AND wishlist_id = ?").run(id, wishlistId);
   getDb().prepare("UPDATE wishlists SET updated_at = ? WHERE id = ?").run(timestamp, wishlistId);
+}
+
+export function copyItem(
+  sourceId: number,
+  targetWishlistId: number,
+): { ok: true; id: number } | { ok: false; error: string } {
+  return transaction((db) => {
+    const source = db.prepare("SELECT * FROM items WHERE id = ?").get(sourceId) as unknown as
+      | ItemRow
+      | undefined;
+    if (!source || source.deleted_at) {
+      return { ok: false as const, error: "This item is no longer available to copy." };
+    }
+
+    const count = db
+      .prepare(
+        "SELECT COUNT(*) AS count FROM items WHERE wishlist_id = ? AND deleted_at IS NULL",
+      )
+      .get(targetWishlistId) as { count: number };
+    if (Number(count.count) >= config.maxItemsPerWishlist) {
+      return {
+        ok: false as const,
+        error: `That wishlist has reached its limit of ${config.maxItemsPerWishlist} items.`,
+      };
+    }
+
+    const timestamp = nowIso();
+    const result = db
+      .prepare(
+        `INSERT INTO items
+          (wishlist_id, title, url, description, note, price_cents, currency, image_url, domain, in_stock, created_at, updated_at)
+         VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`,
+      )
+      .run(
+        targetWishlistId,
+        source.title,
+        source.url,
+        source.description,
+        source.note,
+        source.price_cents,
+        source.currency,
+        source.image_url,
+        source.domain,
+        source.in_stock,
+        timestamp,
+        timestamp,
+      );
+    db.prepare("UPDATE wishlists SET updated_at = ? WHERE id = ?").run(
+      timestamp,
+      targetWishlistId,
+    );
+    return { ok: true as const, id: Number(result.lastInsertRowid) };
+  });
 }
 
 export function claimItem(
@@ -185,7 +288,7 @@ export function claimItem(
     .prepare(
       `UPDATE items
        SET claimed_at = ?, claimed_by_user_id = ?, claimed_by_name = ?, updated_at = ?
-       WHERE id = ? AND wishlist_id = ? AND claimed_at IS NULL`,
+       WHERE id = ? AND wishlist_id = ? AND claimed_at IS NULL AND deleted_at IS NULL`,
     )
     .run(timestamp, userId, name, timestamp, id, wishlistId);
   return Number(result.changes) > 0;
@@ -217,7 +320,8 @@ export function listItemsForScraping(limit: number): ScrapeTarget[] {
     SELECT i.id, i.wishlist_id, i.url, i.price_cents, i.currency, i.in_stock, i.last_checked_at
     FROM items i
     JOIN wishlists w ON w.id = i.wishlist_id
-    WHERE i.claimed_at IS NULL AND i.url IS NOT NULL AND TRIM(i.url) <> ''
+    WHERE i.claimed_at IS NULL AND i.deleted_at IS NULL
+      AND i.url IS NOT NULL AND TRIM(i.url) <> ''
     ORDER BY (i.last_checked_at IS NULL) DESC, i.last_checked_at ASC, i.id ASC
     ${limit > 0 ? "LIMIT ?" : ""}
   `;

@@ -2,7 +2,7 @@
 
 import { useDeferredValue, useEffect, useMemo, useState } from "react";
 import { convertCents, type ExchangeRates } from "@/lib/fx";
-import type { Item } from "@/lib/items";
+import type { CopyTarget, Item } from "@/lib/items";
 import { ChevronDownIcon, FilterIcon, SearchIcon } from "./icons";
 import { ItemCard } from "./item-card";
 import { Modal } from "./modal";
@@ -16,6 +16,7 @@ type Props = {
   canEdit: boolean;
   canClaim: boolean;
   showClaims: boolean;
+  copyTargets: CopyTarget[];
   viewerName: string | null;
   preferredCurrency: string;
   rates: ExchangeRates | null;
@@ -46,6 +47,7 @@ export function WishlistItems({
   canEdit,
   canClaim,
   showClaims,
+  copyTargets,
   viewerName,
   preferredCurrency,
   rates,
@@ -230,6 +232,7 @@ export function WishlistItems({
                 canEdit={canEdit}
                 canClaim={canClaim}
                 showClaims={showClaims}
+                copyTargets={copyTargets}
                 viewerName={viewerName}
                 preferredCurrency={preferredCurrency}
                 rates={rates}

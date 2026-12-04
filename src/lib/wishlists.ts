@@ -51,7 +51,7 @@ type SharedWishlistRow = WishlistRow & { share_kind: SharePermission | "saved" }
 
 const SELECT = `
   SELECT w.*, u.username AS owner_username,
-    (SELECT COUNT(*) FROM items i WHERE i.wishlist_id = w.id) AS item_count
+    (SELECT COUNT(*) FROM items i WHERE i.wishlist_id = w.id AND i.deleted_at IS NULL) AS item_count
   FROM wishlists w
   JOIN users u ON u.id = w.owner_id
 `;

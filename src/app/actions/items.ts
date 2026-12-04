@@ -3,7 +3,17 @@
 import { revalidatePath } from "next/cache";
 import { redirect } from "next/navigation";
 import { getRequestIp, getViewer, requireViewer } from "@/lib/auth";
-import { addItem, claimItem, deleteItem, getItem, unclaimItem, updateItem } from "@/lib/items";
+import {
+  addItem,
+  claimItem,
+  copyItem,
+  getItem,
+  permanentlyDeleteItem,
+  restoreItem,
+  softDeleteItem,
+  unclaimItem,
+  updateItem,
+} from "@/lib/items";
 import type { ClaimResult, FormState } from "@/lib/forms";
 import { checkRateLimit } from "@/lib/rate-limit";
 import { getWishlistAccess } from "@/lib/wishlists";
@@ -106,6 +116,7 @@ export async function updateItemAction(_state: FormState, formData: FormData): P
 
   const item = getItem(itemId);
   if (!item || item.wishlistId !== wishlistId) return { error: "Item not found." };
+  if (item.deletedAt) return { error: "This item has been deleted." };
 
   const parsed = parseItemForm(formData);
   if (!parsed.ok) return { error: parsed.error };
@@ -121,14 +132,86 @@ export async function deleteItemAction(formData: FormData): Promise<void> {
   const itemId = Number(formData.get("itemId"));
   const viewer = await requireViewer("/");
   const access = getWishlistAccess(wishlistId, viewer.id);
-  if (!access?.canEditItems) return;
+  if (!access?.canManage) return;
+
+  const item = getItem(itemId);
+  if (!item || item.wishlistId !== wishlistId || item.deletedAt) return;
+
+  if (formData.get("mode") === "permanent") {
+    permanentlyDeleteItem(itemId, wishlistId);
+  } else {
+    softDeleteItem(itemId, wishlistId);
+  }
+  revalidateWishlist(access.wishlist.slug);
+  redirect(`/w/${access.wishlist.slug}`);
+}
+
+export async function restoreItemAction(formData: FormData): Promise<void> {
+  const wishlistId = Number(formData.get("wishlistId"));
+  const itemId = Number(formData.get("itemId"));
+  const viewer = await requireViewer("/");
+  const access = getWishlistAccess(wishlistId, viewer.id);
+  if (!access?.canManage) return;
+
+  const item = getItem(itemId);
+  if (!item || item.wishlistId !== wishlistId || !item.deletedAt) return;
+
+  restoreItem(itemId, wishlistId);
+  revalidateWishlist(access.wishlist.slug);
+  revalidatePath(`/w/${access.wishlist.slug}/settings`);
+}
+
+export async function permanentlyDeleteItemAction(formData: FormData): Promise<void> {
+  const wishlistId = Number(formData.get("wishlistId"));
+  const itemId = Number(formData.get("itemId"));
+  const viewer = await requireViewer("/");
+  const access = getWishlistAccess(wishlistId, viewer.id);
+  if (!access?.canManage) return;
 
   const item = getItem(itemId);
   if (!item || item.wishlistId !== wishlistId) return;
 
-  deleteItem(itemId, wishlistId);
+  permanentlyDeleteItem(itemId, wishlistId);
   revalidateWishlist(access.wishlist.slug);
-  redirect(`/w/${access.wishlist.slug}`);
+  revalidatePath(`/w/${access.wishlist.slug}/settings`);
+}
+
+export async function copyItemAction(
+  _state: FormState,
+  formData: FormData,
+): Promise<FormState> {
+  const viewer = await requireViewer("/");
+  const sourceWishlistId = Number(formData.get("sourceWishlistId"));
+  const itemId = Number(formData.get("itemId"));
+  const targetWishlistId = Number(formData.get("targetWishlistId"));
+
+  if (!sourceWishlistId || !itemId || !targetWishlistId) {
+    return { error: "Choose a wishlist to copy this item to." };
+  }
+  if (sourceWishlistId === targetWishlistId) {
+    return { error: "Choose a different wishlist." };
+  }
+
+  const sourceAccess = getWishlistAccess(sourceWishlistId, viewer.id);
+  if (!sourceAccess?.canView) return { error: "This item is not available." };
+
+  const item = getItem(itemId);
+  if (!item || item.wishlistId !== sourceWishlistId || item.deletedAt) {
+    return { error: "This item is no longer available to copy." };
+  }
+
+  const targetAccess = getWishlistAccess(targetWishlistId, viewer.id);
+  if (!targetAccess?.canEditItems) {
+    return { error: "You cannot add items to that wishlist." };
+  }
+
+  const result = copyItem(itemId, targetWishlistId);
+  if (!result.ok) return { error: result.error };
+
+  revalidatePath(`/w/${targetAccess.wishlist.slug}`);
+  revalidatePath("/");
+  revalidatePath("/shared");
+  return { ok: true, message: `Copied to “${targetAccess.wishlist.title}”.` };
 }
 
 export async function unclaimItemAction(formData: FormData): Promise<void> {
@@ -139,7 +222,7 @@ export async function unclaimItemAction(formData: FormData): Promise<void> {
   if (!access?.canEditItems) return;
 
   const item = getItem(itemId);
-  if (!item || item.wishlistId !== wishlistId) return;
+  if (!item || item.wishlistId !== wishlistId || item.deletedAt) return;
 
   unclaimItem(itemId, wishlistId);
   revalidateWishlist(access.wishlist.slug);
@@ -165,6 +248,7 @@ export async function claimItemAction(
 
   const item = getItem(itemId);
   if (!item || item.wishlistId !== wishlistId) return { ok: false, error: "Item not found." };
+  if (item.deletedAt) return { ok: false, error: "This item has been deleted." };
 
   const claimed = claimItem(itemId, wishlistId, name, viewer?.id ?? null);
   if (!claimed) return { ok: false, error: "Someone has already claimed this item." };

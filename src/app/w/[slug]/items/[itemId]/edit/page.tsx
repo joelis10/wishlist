@@ -4,9 +4,9 @@ import { requireViewer } from "@/lib/auth";
 import { accentStyle } from "@/lib/accent";
 import { getItem } from "@/lib/items";
 import { getWishlistAccess, getWishlistBySlug } from "@/lib/wishlists";
-import { deleteItemAction, updateItemAction } from "@/app/actions/items";
-import { ChevronLeftIcon, TrashIcon } from "@/components/icons";
-import { ConfirmForm } from "@/components/confirm-form";
+import { updateItemAction } from "@/app/actions/items";
+import { ChevronLeftIcon } from "@/components/icons";
+import { DeleteItemForm } from "@/components/delete-item-form";
 import { ItemForm } from "@/components/item-form";
 
 export const dynamic = "force-dynamic";
@@ -28,7 +28,7 @@ export default async function EditItemPage({ params }: PageProps) {
   if (!access?.canEditItems) notFound();
 
   const item = getItem(itemId);
-  if (!item || item.wishlistId !== wishlist.id) notFound();
+  if (!item || item.wishlistId !== wishlist.id || item.deletedAt) notFound();
 
   // Keep claims hidden from the owner. Editors can still see and clear them.
   const claimedByName =
@@ -63,20 +63,15 @@ export default async function EditItemPage({ params }: PageProps) {
         }}
       />
 
-      <div className="mt-10 border-t border-line pt-6">
-        <ConfirmForm
-          action={deleteItemAction}
-          hidden={{ wishlistId: wishlist.id, itemId: item.id }}
-          title="Delete this item?"
-          description={`“${item.title}” will be removed from the wishlist.`}
-          triggerLabel={
-            <>
-              <TrashIcon className="size-4" />
-              Delete item
-            </>
-          }
-        />
-      </div>
+      {access.isOwner ? (
+        <div className="mt-10 border-t border-line pt-6">
+          <DeleteItemForm
+            wishlistId={wishlist.id}
+            itemId={item.id}
+            itemTitle={item.title}
+          />
+        </div>
+      ) : null}
     </div>
   );
 }

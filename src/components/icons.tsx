@@ -158,6 +158,14 @@ export const SparkleIcon = (props: Props) => (
   </Base>
 );
 
+export const MoreIcon = (props: Props) => (
+  <Base {...props}>
+    <circle cx="5" cy="12" r="1.2" fill="currentColor" stroke="none" />
+    <circle cx="12" cy="12" r="1.2" fill="currentColor" stroke="none" />
+    <circle cx="19" cy="12" r="1.2" fill="currentColor" stroke="none" />
+  </Base>
+);
+
 export const CopyIcon = (props: Props) => (
   <Base {...props}>
     <rect x="9" y="9" width="12" height="12" rx="2" />

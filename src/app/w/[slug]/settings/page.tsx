@@ -4,10 +4,12 @@ import { notFound } from "next/navigation";
 import { requireViewer } from "@/lib/auth";
 import { claimsCookieName, claimsModeFromCookie } from "@/lib/claims";
 import { absoluteUrl } from "@/lib/env";
+import { listDeletedItems } from "@/lib/items";
 import { getWishlistAccess, getWishlistBySlug, listShares } from "@/lib/wishlists";
 import { deleteWishlistAction } from "@/app/actions/wishlists";
 import { ChevronLeftIcon, TrashIcon } from "@/components/icons";
 import { ClaimsViewToggle } from "@/components/claims-view-toggle";
+import { DeletedItemsSection } from "@/components/deleted-items-section";
 import { ConfirmForm } from "@/components/confirm-form";
 import { CopyLink } from "@/components/copy-link";
 import { ShareManager } from "@/components/share-manager";
@@ -30,6 +32,18 @@ export default async function WishlistSettingsPage({ params }: PageProps) {
   if (!access?.canManage) notFound();
 
   const shares = listShares(wishlist.id);
+  const deletedItems = listDeletedItems(wishlist.id).map((item) => ({
+    id: item.id,
+    title: item.title,
+    deletedLabel: item.deletedAt
+      ? new Intl.DateTimeFormat("en-GB", {
+          day: "numeric",
+          month: "short",
+          year: "numeric",
+          timeZone: "UTC",
+        }).format(new Date(item.deletedAt))
+      : "",
+  }));
   const cookieStore = await cookies();
   const claimsMode = claimsModeFromCookie(
     cookieStore.get(claimsCookieName(wishlist.id))?.value,
@@ -88,7 +102,16 @@ export default async function WishlistSettingsPage({ params }: PageProps) {
       </section>
 
       <section className="mt-12 border-t border-line pt-7">
-        <h2 className="mb-2 text-xl">Delete</h2>
+        <h2 className="mb-2 text-xl">Deleted items</h2>
+        <p className="mb-4 text-sm leading-relaxed text-muted">
+          Deleted items are hidden from you. Other people with the link can still see them for 14
+          days, marked as deleted.
+        </p>
+        <DeletedItemsSection wishlistId={wishlist.id} items={deletedItems} />
+      </section>
+
+      <section className="mt-12 border-t border-line pt-7">
+        <h2 className="mb-2 text-xl">Delete wishlist</h2>
         <p className="mb-4 text-sm text-muted">This removes the wishlist and every item in it.</p>
         <ConfirmForm
           action={deleteWishlistAction}

@@ -2,7 +2,7 @@ import Link from "next/link";
 import { notFound } from "next/navigation";
 import { requireViewer } from "@/lib/auth";
 import { accentStyle } from "@/lib/accent";
-import { getWishlistAccess, getWishlistBySlug } from "@/lib/wishlists";
+import { getWishlistAccess, getWishlistBySlug, listEditableWishlists } from "@/lib/wishlists";
 import { AddItemFlow } from "@/components/add-item-flow";
 import { ChevronLeftIcon } from "@/components/icons";
 
@@ -28,6 +28,12 @@ export default async function AddItemPage({ params, searchParams }: PageProps) {
   const access = getWishlistAccess(wishlist.id, viewer.id);
   if (!access?.canEditItems) notFound();
 
+  const wishlists = listEditableWishlists(viewer.id).map(({ id, slug: candidateSlug, title }) => ({
+    id,
+    slug: candidateSlug,
+    title,
+  }));
+
   return (
     <div
       className="container-page max-w-2xl pb-20 pt-8 sm:pt-10"
@@ -38,7 +44,12 @@ export default async function AddItemPage({ params, searchParams }: PageProps) {
         {access.wishlist.title}
       </Link>
       <h1 className="mb-6 mt-2 text-3xl">Add item</h1>
-      <AddItemFlow wishlistId={wishlist.id} wishlistSlug={slug} initialUrl={initialUrl} />
+      <AddItemFlow
+        wishlistId={wishlist.id}
+        wishlistSlug={slug}
+        wishlists={wishlists}
+        initialUrl={initialUrl}
+      />
     </div>
   );
 }

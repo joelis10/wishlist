@@ -10,6 +10,7 @@ type SubmitButtonProps = {
   disabled?: boolean;
   name?: string;
   value?: string;
+  form?: string;
 };
 
 export function SubmitButton({
@@ -19,6 +20,7 @@ export function SubmitButton({
   disabled,
   name,
   value,
+  form,
 }: SubmitButtonProps) {
   const { pending } = useFormStatus();
   return (
@@ -26,6 +28,7 @@ export function SubmitButton({
       type="submit"
       name={name}
       value={value}
+      form={form}
       className={className}
       disabled={pending || disabled}
     >

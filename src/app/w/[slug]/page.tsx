@@ -8,8 +8,12 @@ import { claimsCookieName, claimsModeFromCookie } from "@/lib/claims";
 import { getExchangeRates, getPreferredCurrency } from "@/lib/currency";
 import { endDateLabel } from "@/lib/dates";
 import { absoluteUrl } from "@/lib/env";
-import { listItems } from "@/lib/items";
-import { getWishlistBySlug, getWishlistAccess } from "@/lib/wishlists";
+import { deletedItemCutoff, listDeletedItems, listItems } from "@/lib/items";
+import {
+  getWishlistAccess,
+  getWishlistBySlug,
+  listEditableWishlists,
+} from "@/lib/wishlists";
 import { CalendarIcon, PlusIcon, SettingsIcon, UserIcon } from "@/components/icons";
 import { RememberWishlist } from "@/components/remember-wishlist";
 import { ShareWishlistButton } from "@/components/share-wishlist-button";
@@ -69,6 +73,20 @@ export default async function WishlistPage({ params }: PageProps) {
   const access = getWishlistAccess(wishlist.id, viewer?.id ?? null);
   if (!access) notFound();
   const items = listItems(wishlist.id);
+  if (!access.isOwner) {
+    const cutoff = deletedItemCutoff();
+    items.push(
+      ...listDeletedItems(wishlist.id).filter(
+        (item) => item.deletedAt !== null && item.deletedAt >= cutoff,
+      ),
+    );
+    items.sort((a, b) => b.createdAt.localeCompare(a.createdAt) || b.id - a.id);
+  }
+  const copyTargets = viewer
+    ? listEditableWishlists(viewer.id)
+        .filter((candidate) => candidate.id !== wishlist.id)
+        .map(({ id, slug, title }) => ({ id, slug, title }))
+    : [];
   const preferredCurrency = await getPreferredCurrency(viewer);
   const rates = getExchangeRates();
   const cookieStore = await cookies();
@@ -167,6 +185,7 @@ export default async function WishlistPage({ params }: PageProps) {
           canEdit={access.canEditItems}
           canClaim={canClaim}
           showClaims={showClaims}
+          copyTargets={copyTargets}
           viewerName={viewer?.username ?? null}
           preferredCurrency={preferredCurrency}
           rates={rates}

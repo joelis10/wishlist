@@ -1,6 +1,7 @@
 "use client";
 
 import { useMemo, useState } from "react";
+import { useRouter } from "next/navigation";
 import { addItemAction } from "@/app/actions/items";
 import { formatPrice } from "@/lib/money";
 import type { ImageCandidate, ScrapeResult } from "@/lib/scraper/types";
@@ -45,10 +46,12 @@ function emptyDefaults(url = ""): ItemFormDefaults {
 type Props = {
   wishlistId: number;
   wishlistSlug: string;
+  wishlists: { id: number; slug: string; title: string }[];
   initialUrl?: string;
 };
 
-export function AddItemFlow({ wishlistId, wishlistSlug, initialUrl = "" }: Props) {
+export function AddItemFlow({ wishlistId, wishlistSlug, wishlists, initialUrl = "" }: Props) {
+  const router = useRouter();
   const [step, setStep] = useState<"url" | "form">("url");
   const [url, setUrl] = useState(initialUrl);
   const [loading, setLoading] = useState(false);
@@ -190,6 +193,29 @@ export function AddItemFlow({ wishlistId, wishlistSlug, initialUrl = "" }: Props
 
   return (
     <div className="space-y-5">
+      {wishlists.length > 0 ? (
+        <div>
+          <label htmlFor="destination-wishlist" className="label">
+            Destination wishlist
+          </label>
+          <select
+            id="destination-wishlist"
+            className="input"
+            value={wishlistSlug}
+            onChange={(event) => {
+              const query = url.trim() ? `?url=${encodeURIComponent(url.trim())}` : "";
+              router.push(`/w/${event.target.value}/add${query}`);
+            }}
+          >
+            {wishlists.map((candidate) => (
+              <option key={candidate.id} value={candidate.slug}>
+                {candidate.title}
+              </option>
+            ))}
+          </select>
+        </div>
+      ) : null}
+
       <div>
         <label htmlFor="item-link" className="label">
           Item link
