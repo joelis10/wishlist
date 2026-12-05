@@ -1,6 +1,7 @@
 # Wishlist
 
 A small, self-hosted wishlist app. One container, one SQLite database, no external database.
+**AI discloure:** I'm a software developer by day, but I used Deepseek extensively to help me develop Wishlist.
 
 <details>
 <summary>Screenshots</summary>
