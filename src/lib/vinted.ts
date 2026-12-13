@@ -40,6 +40,9 @@ export type VintedConnection = {
   bridgeKey: string;
   connectedAt: string | null;
   lastSyncAt: string | null;
+  lastSyncKind: "initial" | "update" | null;
+  lastSyncAdded: number;
+  lastSyncRemoved: number;
   snapshot: VintedSnapshot | null;
   snapshotFetchedAt: string | null;
 };
@@ -52,6 +55,9 @@ type ConnectionRow = {
   bridge_key: string;
   connected_at: string | null;
   last_sync_at: string | null;
+  last_sync_kind: "initial" | "update" | null;
+  last_sync_added: number | null;
+  last_sync_removed: number | null;
   snapshot_json: string | null;
   snapshot_fetched_at: string | null;
 };
@@ -196,6 +202,9 @@ function mapConnection(row: ConnectionRow): VintedConnection {
     bridgeKey: row.bridge_key,
     connectedAt: row.connected_at,
     lastSyncAt: row.last_sync_at,
+    lastSyncKind: row.last_sync_kind ?? null,
+    lastSyncAdded: Number(row.last_sync_added ?? 0),
+    lastSyncRemoved: Number(row.last_sync_removed ?? 0),
     snapshot: parseSnapshotJson(row.snapshot_json),
     snapshotFetchedAt: row.snapshot_fetched_at,
   };
@@ -256,6 +265,21 @@ export function saveVintedSnapshot(
   connectionId: number,
   payload: VintedPayload,
 ): VintedSnapshot {
+  const row = getDb()
+    .prepare("SELECT snapshot_json FROM vinted_connections WHERE id = ?")
+    .get(connectionId) as { snapshot_json: string | null } | undefined;
+  const previous = parseSnapshotJson(row?.snapshot_json ?? null);
+
+  let added = 0;
+  let removed = 0;
+  const isUpdate = Boolean(previous && previous.items.length > 0);
+  if (isUpdate && previous) {
+    const before = new Set(previous.items.map((item) => item.id));
+    const after = new Set(payload.items.map((item) => item.id));
+    for (const id of after) if (!before.has(id)) added += 1;
+    for (const id of before) if (!after.has(id)) removed += 1;
+  }
+
   const snapshot: VintedSnapshot = {
     fetchedAt: nowIso(),
     origin: payload.origin,
@@ -272,6 +296,9 @@ export function saveVintedSnapshot(
            snapshot_json = ?,
            snapshot_fetched_at = ?,
            last_sync_at = ?,
+           last_sync_kind = ?,
+           last_sync_added = ?,
+           last_sync_removed = ?,
            connected_at = COALESCE(connected_at, ?),
            updated_at = ?
        WHERE id = ?`,
@@ -282,6 +309,9 @@ export function saveVintedSnapshot(
       json,
       snapshot.fetchedAt,
       snapshot.fetchedAt,
+      isUpdate ? "update" : "initial",
+      added,
+      removed,
       snapshot.fetchedAt,
       snapshot.fetchedAt,
       connectionId,

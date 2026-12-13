@@ -314,6 +314,37 @@ function migrate(db: DatabaseSync) {
       throw error;
     }
   }
+
+  if (version < 8) {
+    db.exec("BEGIN");
+    try {
+      const columns = db.prepare("PRAGMA table_info(vinted_connections)").all() as unknown as {
+        name: string;
+      }[];
+      const addColumn = (name: string, statement: string) => {
+        if (!columns.some((column) => column.name === name)) db.exec(statement);
+      };
+      addColumn(
+        "last_sync_kind",
+        "ALTER TABLE vinted_connections ADD COLUMN last_sync_kind TEXT;",
+      );
+      addColumn(
+        "last_sync_added",
+        "ALTER TABLE vinted_connections ADD COLUMN last_sync_added INTEGER;",
+      );
+      addColumn(
+        "last_sync_removed",
+        "ALTER TABLE vinted_connections ADD COLUMN last_sync_removed INTEGER;",
+      );
+
+      db.exec("PRAGMA user_version = 8;");
+      db.exec("COMMIT");
+      version = 8;
+    } catch (error) {
+      db.exec("ROLLBACK");
+      throw error;
+    }
+  }
 }
 
 export function getDb(): DatabaseSync {

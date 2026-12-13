@@ -62,7 +62,7 @@ export default async function VintedPickerPage({ params, searchParams }: PagePro
           These favourites were pulled on {pulledLabel(snapshot.fetchedAt)}, so they may be out of
           date.{" "}
           <Link
-            href="/settings#vinted"
+            href="/settings?vinted=refresh#vinted-update"
             className="text-ink underline decoration-line underline-offset-4 hover:decoration-accent"
           >
             Refresh them with your bookmark

@@ -2,7 +2,7 @@
 
 import { useEffect, useState } from "react";
 import Link from "next/link";
-import { HeartIcon, XIcon } from "./icons";
+import { VintedIcon, XIcon } from "./icons";
 import { InstallBanner } from "./install-banner";
 
 const VINTED_DISMISSED_KEY = "wishlist-vinted-banner-dismissed";
@@ -46,8 +46,8 @@ export function HomeBanners({ vintedConnected }: { vintedConnected: boolean }) {
           <div>
             <h2 className="text-lg">Pull items from Vinted</h2>
             <p className="mt-1 max-w-2xl text-sm leading-relaxed text-muted">
-              Add a bookmark, then choose things from your Vinted wishlist instead of typing them in
-              again.
+              Add items from your Vinted wishlist en masse, with the same automatic item detail
+              fetching.
             </p>
           </div>
           <button
@@ -61,11 +61,10 @@ export function HomeBanners({ vintedConnected }: { vintedConnected: boolean }) {
         </div>
 
         <div className="mt-4 flex flex-wrap items-center gap-3">
-          <Link href="/settings#vinted" className="btn btn-primary btn-sm">
-            <HeartIcon className="size-4" />
+          <Link href="/settings#vinted" className="btn btn-vinted btn-sm">
+            <VintedIcon className="size-4" />
             Set up Vinted
           </Link>
-          <span className="text-xs text-muted">No Vinted login stored.</span>
         </div>
       </section>
     );

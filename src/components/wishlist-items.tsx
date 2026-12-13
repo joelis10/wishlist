@@ -3,7 +3,7 @@
 import { useDeferredValue, useEffect, useMemo, useState } from "react";
 import { convertCents, type ExchangeRates } from "@/lib/fx";
 import type { Item } from "@/lib/items";
-import { FilterIcon, SearchIcon } from "./icons";
+import { FilterIcon, SearchIcon, XIcon } from "./icons";
 import { ItemCard } from "./item-card";
 import { Modal } from "./modal";
 
@@ -159,10 +159,20 @@ export function WishlistItems({
             type="search"
             value={search}
             onChange={(event) => setSearch(event.target.value)}
-            className="toolbar-pill w-full py-0 pl-10 pr-4 outline-none placeholder:text-muted/70"
+            className="toolbar-pill w-full py-0 pl-10 pr-10 outline-none placeholder:text-muted/70 [&::-webkit-search-cancel-button]:hidden"
             placeholder="Search items"
             aria-label="Search items"
           />
+          {search ? (
+            <button
+              type="button"
+              onClick={() => setSearch("")}
+              className="absolute right-1 top-1/2 -translate-y-1/2 rounded-full p-1.5 text-muted transition hover:bg-raised hover:text-ink"
+              aria-label="Clear search"
+            >
+              <XIcon className="size-4" />
+            </button>
+          ) : null}
         </div>
         <div className="flex flex-wrap items-center gap-2">
           {showClaimedToggle ? (

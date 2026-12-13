@@ -7,7 +7,7 @@ import { addItemAction } from "@/app/actions/items";
 import { formatPrice } from "@/lib/money";
 import type { ImageCandidate, ScrapeResult } from "@/lib/scraper/types";
 import { ItemForm, type ItemFormDefaults } from "./item-form";
-import { ChevronLeftIcon, HeartIcon, SparkleIcon } from "./icons";
+import { ChevronLeftIcon, SparkleIcon, VintedIcon } from "./icons";
 import { Modal } from "./modal";
 
 type FieldKey = "title" | "description" | "price" | "image";
@@ -251,10 +251,10 @@ export function AddItemFlow({
         </p>
       ) : null}
 
-      <div className="flex flex-col gap-2 sm:flex-row sm:flex-wrap">
+      <div className="space-y-3">
         <button
           type="button"
-          className="btn btn-primary"
+          className="btn btn-primary w-full"
           onClick={() => void fetchDetails()}
           disabled={loading || !url.trim()}
         >
@@ -270,16 +270,30 @@ export function AddItemFlow({
             </>
           )}
         </button>
-        <button type="button" className="btn btn-secondary" onClick={goManual} disabled={loading}>
-          Manually input details
-        </button>
-        <Link
-          href={vintedReady ? `/w/${wishlistSlug}/vinted` : "/settings#vinted"}
-          className="btn btn-secondary"
-        >
-          <HeartIcon className="size-4" />
-          {vintedReady ? "Add from Vinted wishlist" : "Pull from Vinted wishlist"}
-        </Link>
+
+        <div className="flex items-center gap-3 text-xs text-muted" aria-hidden="true">
+          <span className="h-px flex-1 bg-line" />
+          <span>or</span>
+          <span className="h-px flex-1 bg-line" />
+        </div>
+
+        <div className="flex flex-col gap-2 sm:flex-row">
+          <button
+            type="button"
+            className="btn btn-secondary flex-1"
+            onClick={goManual}
+            disabled={loading}
+          >
+            Manually input details
+          </button>
+          <Link
+            href={vintedReady ? `/w/${wishlistSlug}/vinted` : "/settings#vinted"}
+            className="btn btn-vinted flex-1"
+          >
+            <VintedIcon className="size-4" />
+            {vintedReady ? "Add from Vinted wishlist" : "Pull from Vinted wishlist"}
+          </Link>
+        </div>
       </div>
 
       {selectionOpen ? (

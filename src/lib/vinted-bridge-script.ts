@@ -178,6 +178,9 @@ export function buildBridgeScript(bridgeKey: string, baseUrl: string): string {
       }
 
       say("Sent " + items.length + " favourites. Opening Wishlist…");
+      // Give the browser a moment to paint the final message before navigating.
+      await new Promise(function (resolve) { setTimeout(resolve, 600); });
+      window.__wishlistBridgeRunning = false;
       location.href = result.returnUrl;
     } catch (error) {
       fail("Could not reach Vinted: " + (error && error.message ? error.message : "network error"));

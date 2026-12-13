@@ -47,42 +47,51 @@ export default async function SettingsPage({ searchParams }: PageProps) {
   const origin = await publicOrigin();
   const query = await searchParams;
   const justConnected = query.vinted === "connected" && Boolean(vinted?.snapshot);
+  const openRefresh = query.vinted === "refresh";
 
   return (
     <div className="container-page max-w-2xl pb-24 pt-10 sm:pt-14">
       <h1 className="text-3xl">Settings</h1>
 
-      <section className="mt-9 border-t border-line pt-7">
+      <section className="mt-9">
         <h2 className="mb-4 text-xl">Appearance</h2>
         <ThemeForm current={preferredTheme} />
       </section>
 
-      <section className="mt-12 border-t border-line pt-7">
+      <section className="mt-9 border-t border-line pt-9">
         <h2 className="mb-4 text-xl">Currency</h2>
         <CurrencyForm current={preferredCurrency} />
       </section>
 
       {viewer ? (
         <>
-          <section className="mt-12 border-t border-line pt-7">
+          <section className="mt-9 border-t border-line pt-9">
             <h2 className="mb-1.5 text-xl">Account</h2>
             <p className="mb-5 text-sm text-muted">
               Signed in as <span className="text-ink">{viewer.username}</span>
             </p>
             <PasswordForm />
+            <div className="mt-6">
+              <form action={logoutAction}>
+                <button type="submit" className="btn btn-danger-ghost btn-sm">
+                  <LogoutIcon className="size-4" />
+                  Sign out
+                </button>
+              </form>
+            </div>
           </section>
 
-          <section className="mt-12 border-t border-line pt-7">
+          <section className="mt-9 border-t border-line pt-9">
             <h2 className="mb-4 text-xl">Default wishlist</h2>
             <DefaultWishlistForm wishlists={wishlists} currentId={viewer.defaultWishlistId} />
           </section>
 
-          <section className="mt-12 border-t border-line pt-7">
+          <section className="mt-9 border-t border-line pt-9">
             <h2 className="mb-4 text-xl">Notifications</h2>
             <NotificationSettings publicKey={publicKey} enabled={viewer.notifyEnabled} />
           </section>
 
-          <section id="vinted" className="mt-12 scroll-mt-24 border-t border-line pt-7">
+          <section id="vinted" className="mt-9 scroll-mt-24 border-t border-line pt-9">
             <h2 className="mb-2 text-xl">Vinted</h2>
             <p className="mb-4 text-sm leading-relaxed text-muted">
               Use a browser bookmark or iOS shortcut to easily add items from your Vinted wishlist.
@@ -95,22 +104,13 @@ export default async function SettingsPage({ searchParams }: PageProps) {
               lastSyncLabel={syncLabel(vinted?.snapshotFetchedAt ?? null)}
               bookmarklet={vinted ? buildBookmarklet(vinted.bridgeKey, origin) : ""}
               snippet={vinted ? buildBridgeScript(vinted.bridgeKey, origin) : ""}
-              origin={origin}
               favouritesUrl={vintedFavouritesUrl(vinted?.snapshot?.origin ?? null)}
+              openRefresh={openRefresh}
             />
-          </section>
-
-          <section className="mt-12 border-t border-line pt-7">
-            <form action={logoutAction}>
-              <button type="submit" className="btn btn-danger-ghost btn-sm">
-                <LogoutIcon className="size-4" />
-                Sign out
-              </button>
-            </form>
           </section>
         </>
       ) : (
-        <section className="mt-12 border-t border-line pt-7">
+        <section className="mt-9 border-t border-line pt-9">
           <p className="text-sm text-muted">
             <Link href="/login?next=%2Fsettings" className="text-ink underline decoration-line underline-offset-4 hover:decoration-accent">
               Sign in
@@ -125,13 +125,9 @@ export default async function SettingsPage({ searchParams }: PageProps) {
           open
           count={vinted.snapshot.items.length}
           login={vinted.vintedLogin}
-          items={vinted.snapshot.items.slice(0, 3).map((item) => ({
-            id: item.id,
-            title: item.title,
-            price: item.price,
-            currency: item.currency,
-            image: item.image,
-          }))}
+          kind={vinted.lastSyncKind ?? "initial"}
+          added={vinted.lastSyncAdded}
+          removed={vinted.lastSyncRemoved}
         />
       ) : null}
     </div>

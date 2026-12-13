@@ -206,6 +206,17 @@
     --btn-edge: color-mix(in srgb, var(--btn-bg) 72%, rgb(0 0 0));
   }
 
+  .btn-vinted {
+    @apply text-white;
+    --btn-bg: #09b1ba;
+    --btn-edge: #005b61;
+    background-image: linear-gradient(135deg, #007782 0%, #09b1ba 100%);
+    box-shadow:
+      inset 0 1px 0 rgb(255 255 255 / 0.24),
+      inset 0 -1px 0 rgb(0 0 0 / 0.12),
+      0 1px 2px rgb(20 15 12 / 0.14);
+  }
+
   .btn-secondary {
     @apply text-ink;
     --btn-bg: color-mix(in srgb, rgb(var(--accent)) 4%, rgb(var(--surface)));

@@ -1,8 +1,8 @@
 "use client";
 
-import { useEffect, useMemo, useState } from "react";
+import { useMemo, useState } from "react";
 import type { VintedItem } from "@/lib/vinted";
-import { CheckIcon, ExternalIcon, HeartIcon, SearchIcon } from "@/components/icons";
+import { CheckIcon, ExternalIcon, HeartIcon, SearchIcon, XIcon } from "@/components/icons";
 
 export type PickerItem = VintedItem & { added: boolean };
 
@@ -39,17 +39,9 @@ export function VintedPicker({
   emptySelection,
   action,
 }: Props) {
-  const initial = useMemo(
-    () => new Set(items.filter((item) => !item.added && item.available).map((item) => item.id)),
-    [items],
-  );
-  const [selected, setSelected] = useState<Set<number>>(initial);
+  const [selected, setSelected] = useState<Set<number>>(new Set());
   const [query, setQuery] = useState("");
   const [showSold, setShowSold] = useState(false);
-
-  useEffect(() => {
-    setSelected(initial);
-  }, [initial]);
 
   const soldCount = items.filter((item) => !item.available).length;
   const selectable = items.filter((item) => !item.added && item.available).length;
@@ -75,7 +67,9 @@ export function VintedPicker({
   }
 
   function selectAll() {
-    setSelected(new Set(items.filter((item) => !item.added && item.available).map((item) => item.id)));
+    setSelected(
+      new Set(items.filter((item) => !item.added && item.available).map((item) => item.id)),
+    );
   }
 
   function clearAll() {
@@ -84,55 +78,66 @@ export function VintedPicker({
 
   return (
     <div className="pb-28">
-      <label className="flex items-center justify-between gap-3 rounded-xl border border-line bg-raised/60 px-3.5 py-2.5">
-        <span className="text-sm font-medium text-ink">
-          Show sold items
-          {soldCount > 0 ? <span className="ml-1 font-normal text-muted">({soldCount})</span> : null}
-        </span>
-        <input
-          type="checkbox"
-          checked={showSold}
-          onChange={(event) => setShowSold(event.target.checked)}
-          className="size-4 accent-[rgb(var(--accent))]"
-          aria-label="Show sold items"
-        />
-      </label>
-
-      {emptySelection ? (
-        <p className="mt-4 rounded-xl border border-line bg-surface px-3 py-2 text-sm text-muted">
-          Pick at least one item to add.
-        </p>
-      ) : null}
-
-      <div className="mt-4 flex gap-2">
-        <label className="relative flex-1">
+      <div className="sticky top-0 z-10 -mx-2 mb-3 bg-bg/85 px-2 pb-2 pt-2 backdrop-blur">
+        <div className="relative">
           <SearchIcon className="pointer-events-none absolute left-3 top-1/2 size-4 -translate-y-1/2 text-muted" />
           <input
             type="search"
             value={query}
             onChange={(event) => setQuery(event.target.value)}
             placeholder="Search favourites"
-            className="input pl-9"
+            className="input pl-9 pr-10 [&::-webkit-search-cancel-button]:hidden"
             aria-label="Search Vinted favourites"
           />
-        </label>
-      </div>
+          {query ? (
+            <button
+              type="button"
+              onClick={() => setQuery("")}
+              className="absolute right-1.5 top-1/2 -translate-y-1/2 rounded-full p-1.5 text-muted transition hover:bg-raised hover:text-ink"
+              aria-label="Clear search"
+            >
+              <XIcon className="size-4" />
+            </button>
+          ) : null}
+        </div>
 
-      <div className="mt-2 flex items-center justify-between text-xs text-muted">
-        <span>
-          {selected.size} of {selectable} selected
-        </span>
-        <div className="flex gap-2">
-          <button type="button" className="underline underline-offset-4" onClick={selectAll}>
-            Select all
-          </button>
-          <button type="button" className="underline underline-offset-4" onClick={clearAll}>
-            Clear
-          </button>
+        <div className="mt-2 flex flex-wrap items-center justify-between gap-x-3 gap-y-1 text-xs text-muted">
+          <span>
+            {selected.size} of {selectable} selected
+          </span>
+          <div className="flex flex-wrap items-center gap-x-3 gap-y-1">
+            {soldCount > 0 ? (
+              <>
+                <button
+                  type="button"
+                  className="underline underline-offset-4"
+                  onClick={() => setShowSold((current) => !current)}
+                  aria-pressed={showSold}
+                >
+                  {showSold ? "Hide sold items" : "Show sold items"} ({soldCount})
+                </button>
+                <span aria-hidden="true" className="text-line">
+                  |
+                </span>
+              </>
+            ) : null}
+            <button type="button" className="underline underline-offset-4" onClick={selectAll}>
+              Select all
+            </button>
+            <button type="button" className="underline underline-offset-4" onClick={clearAll}>
+              Clear
+            </button>
+          </div>
         </div>
       </div>
 
-      <ul className="mt-3 space-y-2">
+      {emptySelection ? (
+        <p className="mb-3 rounded-xl border border-line bg-surface px-3 py-2 text-sm text-muted">
+          Pick at least one item to add.
+        </p>
+      ) : null}
+
+      <ul className="space-y-2">
         {visible.map((item) => {
           const checked = selected.has(item.id);
           const sold = !item.available;
@@ -203,7 +208,11 @@ export function VintedPicker({
 
       {visible.length === 0 ? (
         <p className="mt-4 text-sm text-muted">
-          {query.trim() ? `No favourites match “${query}”.` : "No items to show."}
+          {query.trim()
+            ? `No favourites match “${query}”.`
+            : showSold
+              ? "No items to show."
+              : "No available items right now. Try showing sold items."}
         </p>
       ) : null}
 

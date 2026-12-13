@@ -97,6 +97,12 @@ export const GiftIcon = (props: Props) => (
   </Base>
 );
 
+export const VintedIcon = (props: Props) => (
+  <svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true" {...props}>
+    <path d="M3.4 3h4.3c.5 0 .9.3 1.1.8l2.7 8.6c.2.6 1 .6 1.2 0l2.7-8.6c.1-.5.6-.8 1.1-.8h4.3c.7 0 1.2.7 1 1.4l-6.4 16c-.2.4-.6.6-1 .6h-3.6c-.4 0-.8-.2-1-.6l-6.4-16c-.2-.7.3-1.4 1-1.4Z" />
+  </svg>
+);
+
 export const CalendarIcon = (props: Props) => (
   <Base {...props}>
     <rect x="3" y="5" width="18" height="16" rx="2" />
