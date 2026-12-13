@@ -40,7 +40,7 @@ export function VintedImportToast({ added, skipped, capped }: Props) {
       role="status"
       aria-live="polite"
       onClick={() => setVisible(false)}
-      className="fixed inset-x-4 bottom-[max(1rem,env(safe-area-inset-bottom))] z-50 mx-auto max-w-md cursor-pointer rounded-2xl bg-[#241e1a] px-4 py-3 text-center text-sm leading-relaxed text-[#fff8f2] shadow-[0_14px_34px_rgba(0,0,0,0.38)]"
+      className="fixed inset-x-4 bottom-[max(1rem,env(safe-area-inset-bottom))] z-50 mx-auto max-w-md cursor-pointer rounded-2xl bg-accent px-4 py-3 text-center text-sm leading-relaxed text-accent-ink shadow-[0_14px_34px_rgba(0,0,0,0.28)] ring-1 ring-black/10"
     >
       {parts.join(" ")}
     </div>
