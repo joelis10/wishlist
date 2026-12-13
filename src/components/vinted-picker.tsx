@@ -78,7 +78,7 @@ export function VintedPicker({
 
   return (
     <div className="pb-28">
-      <div className="sticky top-0 z-10 -mx-2 mb-3 bg-bg/85 px-2 pb-2 pt-2 backdrop-blur">
+      <div className="sticky top-0 z-10 -mx-2 mb-3 bg-bg/85 px-2 pb-2 pt-2 backdrop-blur-[10px]">
         <div className="relative">
           <SearchIcon className="pointer-events-none absolute left-3 top-1/2 size-4 -translate-y-1/2 text-muted" />
           <input
@@ -216,7 +216,7 @@ export function VintedPicker({
         </p>
       ) : null}
 
-      <div className="fixed inset-x-0 bottom-0 z-20 border-t border-line bg-bg/95 px-4 pb-[max(1rem,env(safe-area-inset-bottom))] pt-3 backdrop-blur">
+      <div className="fixed inset-x-0 bottom-0 z-20 border-t border-line bg-bg/95 px-4 pb-[max(1rem,env(safe-area-inset-bottom))] pt-3 backdrop-blur-[10px]">
         <div className="container-page flex items-center justify-between gap-3 px-0">
           <div className="min-w-0">
             <p className="truncate text-sm font-medium text-ink">
