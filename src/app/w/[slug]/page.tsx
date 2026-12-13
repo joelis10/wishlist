@@ -21,6 +21,11 @@ export const dynamic = "force-dynamic";
 
 type PageProps = {
   params: Promise<{ slug: string }>;
+  searchParams: Promise<{
+    imported?: string;
+    skipped?: string;
+    capped?: string;
+  }>;
 };
 
 export async function generateMetadata({ params }: PageProps): Promise<Metadata> {
@@ -60,8 +65,9 @@ export async function generateMetadata({ params }: PageProps): Promise<Metadata>
   };
 }
 
-export default async function WishlistPage({ params }: PageProps) {
+export default async function WishlistPage({ params, searchParams }: PageProps) {
   const { slug } = await params;
+  const notice = await searchParams;
   const wishlist = getWishlistBySlug(slug);
   if (!wishlist) notFound();
 
@@ -167,6 +173,29 @@ export default async function WishlistPage({ params }: PageProps) {
           ) : null}
         </div>
       </div>
+
+      {notice.imported || notice.skipped || notice.capped ? (
+        <div className="mt-6 flex items-start justify-between gap-3 rounded-xl border border-line bg-raised/70 px-3.5 py-3 text-sm">
+          <p className="leading-relaxed text-ink">
+            {[
+              notice.imported
+                ? `Added ${notice.imported} item${notice.imported === "1" ? "" : "s"} from Vinted.`
+                : null,
+              notice.skipped ? `${notice.skipped} already here.` : null,
+              notice.capped ? `${notice.capped} not added because the wishlist is full.` : null,
+            ]
+              .filter(Boolean)
+              .join(" ")}
+          </p>
+          <Link
+            href={`/w/${wishlist.slug}`}
+            className="shrink-0 text-lg leading-none text-muted hover:text-ink"
+            aria-label="Dismiss"
+          >
+            ×
+          </Link>
+        </div>
+      ) : null}
 
       <div className="mt-8 border-t border-line pt-6">
         <WishlistItems

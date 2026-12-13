@@ -3,6 +3,7 @@ import { notFound } from "next/navigation";
 import { requireViewer } from "@/lib/auth";
 import { accentStyle } from "@/lib/accent";
 import { getWishlistAccess, getWishlistBySlug, listEditableWishlists } from "@/lib/wishlists";
+import { getVintedConnection } from "@/lib/vinted";
 import { AddItemFlow } from "@/components/add-item-flow";
 import { ChevronLeftIcon } from "@/components/icons";
 
@@ -34,6 +35,8 @@ export default async function AddItemPage({ params, searchParams }: PageProps) {
     title,
   }));
 
+  const vintedReady = Boolean(getVintedConnection(viewer.id)?.snapshot?.items.length);
+
   return (
     <div
       className="container-page max-w-2xl pb-20 pt-8 sm:pt-10"
@@ -49,6 +52,7 @@ export default async function AddItemPage({ params, searchParams }: PageProps) {
         wishlistSlug={slug}
         wishlists={wishlists}
         initialUrl={initialUrl}
+        vintedReady={vintedReady}
       />
     </div>
   );

@@ -2,11 +2,12 @@
 
 import { useMemo, useState } from "react";
 import { useRouter } from "next/navigation";
+import Link from "next/link";
 import { addItemAction } from "@/app/actions/items";
 import { formatPrice } from "@/lib/money";
 import type { ImageCandidate, ScrapeResult } from "@/lib/scraper/types";
 import { ItemForm, type ItemFormDefaults } from "./item-form";
-import { ChevronLeftIcon, SparkleIcon } from "./icons";
+import { ChevronLeftIcon, HeartIcon, SparkleIcon } from "./icons";
 import { Modal } from "./modal";
 
 type FieldKey = "title" | "description" | "price" | "image";
@@ -48,9 +49,16 @@ type Props = {
   wishlistSlug: string;
   wishlists: { id: number; slug: string; title: string }[];
   initialUrl?: string;
+  vintedReady?: boolean;
 };
 
-export function AddItemFlow({ wishlistId, wishlistSlug, wishlists, initialUrl = "" }: Props) {
+export function AddItemFlow({
+  wishlistId,
+  wishlistSlug,
+  wishlists,
+  initialUrl = "",
+  vintedReady = false,
+}: Props) {
   const router = useRouter();
   const [step, setStep] = useState<"url" | "form">("url");
   const [url, setUrl] = useState(initialUrl);
@@ -243,7 +251,7 @@ export function AddItemFlow({ wishlistId, wishlistSlug, wishlists, initialUrl = 
         </p>
       ) : null}
 
-      <div className="flex flex-col gap-2 sm:flex-row">
+      <div className="flex flex-col gap-2 sm:flex-row sm:flex-wrap">
         <button
           type="button"
           className="btn btn-primary"
@@ -265,6 +273,13 @@ export function AddItemFlow({ wishlistId, wishlistSlug, wishlists, initialUrl = 
         <button type="button" className="btn btn-secondary" onClick={goManual} disabled={loading}>
           Manually input details
         </button>
+        <Link
+          href={vintedReady ? `/w/${wishlistSlug}/vinted` : "/settings#vinted"}
+          className="btn btn-secondary"
+        >
+          <HeartIcon className="size-4" />
+          {vintedReady ? "Add from Vinted wishlist" : "Pull from Vinted wishlist"}
+        </Link>
       </div>
 
       {selectionOpen ? (

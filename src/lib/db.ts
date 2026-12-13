@@ -232,6 +232,83 @@ function migrate(db: DatabaseSync) {
       );
       db.exec("PRAGMA user_version = 5;");
       db.exec("COMMIT");
+      version = 5;
+    } catch (error) {
+      db.exec("ROLLBACK");
+      throw error;
+    }
+  }
+
+  if (version < 6) {
+    db.exec("BEGIN");
+    try {
+      db.exec(`
+        CREATE TABLE IF NOT EXISTS vinted_connections (
+          id INTEGER PRIMARY KEY AUTOINCREMENT,
+          user_id INTEGER NOT NULL UNIQUE REFERENCES users(id) ON DELETE CASCADE,
+          vinted_user_id INTEGER,
+          vinted_login TEXT,
+          bridge_key TEXT NOT NULL,
+          connected_at TEXT,
+          last_sync_at TEXT,
+          snapshot_json TEXT,
+          snapshot_fetched_at TEXT,
+          created_at TEXT NOT NULL,
+          updated_at TEXT NOT NULL
+        );
+        CREATE UNIQUE INDEX IF NOT EXISTS vinted_connections_key ON vinted_connections(bridge_key);
+
+        CREATE TABLE IF NOT EXISTS vinted_import_sessions (
+          id INTEGER PRIMARY KEY AUTOINCREMENT,
+          token TEXT NOT NULL UNIQUE,
+          user_id INTEGER NOT NULL REFERENCES users(id) ON DELETE CASCADE,
+          wishlist_id INTEGER NOT NULL REFERENCES wishlists(id) ON DELETE CASCADE,
+          status TEXT NOT NULL DEFAULT 'pending'
+            CHECK (status IN ('pending', 'ready', 'consumed')),
+          item_count INTEGER NOT NULL DEFAULT 0,
+          snapshot_json TEXT,
+          created_at TEXT NOT NULL,
+          expires_at TEXT NOT NULL,
+          ready_at TEXT,
+          consumed_at TEXT
+        );
+        CREATE INDEX IF NOT EXISTS vinted_import_sessions_user
+          ON vinted_import_sessions(user_id, created_at);
+      `);
+
+      const itemColumns = db.prepare("PRAGMA table_info(items)").all() as unknown as {
+        name: string;
+      }[];
+      if (!itemColumns.some((column) => column.name === "source")) {
+        db.exec("ALTER TABLE items ADD COLUMN source TEXT;");
+      }
+      if (!itemColumns.some((column) => column.name === "source_id")) {
+        db.exec("ALTER TABLE items ADD COLUMN source_id TEXT;");
+      }
+      db.exec(
+        `CREATE UNIQUE INDEX IF NOT EXISTS items_source
+           ON items(wishlist_id, source, source_id)
+           WHERE source IS NOT NULL AND source_id IS NOT NULL;`,
+      );
+
+      db.exec("PRAGMA user_version = 6;");
+      db.exec("COMMIT");
+      version = 6;
+    } catch (error) {
+      db.exec("ROLLBACK");
+      throw error;
+    }
+  }
+
+  if (version < 7) {
+    db.exec("BEGIN");
+    try {
+      // The picker now reads the account snapshot directly, so per-wishlist
+      // import sessions are no longer needed.
+      db.exec("DROP TABLE IF EXISTS vinted_import_sessions;");
+      db.exec("PRAGMA user_version = 7;");
+      db.exec("COMMIT");
+      version = 7;
     } catch (error) {
       db.exec("ROLLBACK");
       throw error;

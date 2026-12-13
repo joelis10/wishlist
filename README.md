@@ -40,6 +40,7 @@ A small, self-hosted wishlist app. One container, one SQLite database, no extern
 - Guest claims with a name, plus a spoiler prompt before a wishlist opens. Owners can switch between owner and guest views in the wishlist settings.
 - A **Show claimed** filter in guest view, with claimed items visible by default.
 - Installable PWA with an install banner and Android share-sheet support. No native Android app is needed. The shared link opens the add flow with a destination wishlist picker.
+- Pull selected items from your Vinted favourites into any wishlist you can edit. Works on phones; no Vinted password or session cookie is stored.
 - Web Push registration, a test notification and direct-share notifications.
 - Daily background jobs for price/stock refreshes and exchange rates.
 - Link previews with the wishlist photo, title and item count. Wishlist pages are marked `noindex` and are not listed anywhere.
@@ -76,6 +77,21 @@ If you expose the container directly, set `APP_PORT` and use `http://server-ip:3
 - The **Claims** section in Wishlist settings switches your view between **Owner** and **Guest**. Guest view shows which items have been claimed, but asks for confirmation before switching. The **Show claimed** filter appears only in guest view and defaults to on.
 - Deleting an item hides it from the owner. Other people with the link can still see it for 14 days, marked as deleted. The owner can restore it or delete it permanently under **Wishlist settings → Deleted items**.
 - Item descriptions are replaced on the card by a custom note when one exists. **View item** opens the full note, description and a link to the original page.
+
+### Vinted favourites
+
+You can pull the items you have favourited on Vinted into any wishlist you own or can edit.
+
+1. Open **Settings → Vinted**. The setup steps are always shown there.
+2. Copy the bookmark and save it in the browser you use for Vinted, then run it once on Vinted. Wishlist confirms how many favourites it found and returns you to Settings.
+3. In a wishlist you can edit, tap **Add item**, then **Add from Vinted wishlist**.
+4. Choose what to add and tap **Add items**.
+
+The picker hides sold and hidden items by default; switch on **Show sold items** to see them. If the saved favourites are more than a week old, the picker says so and links back to Settings so you can run the bookmark again.
+
+Wishlist never stores your Vinted password or session cookies. The bookmark reads your favourites inside your own logged-in Vinted tab and posts only the item details to your Wishlist server. Repeated pulls skip items already in the wishlist, and the last pull is cached so you can import from it on another device without running the bookmark again.
+
+Vinted has no public API for favourites, so this uses the same internal requests as Vinted's own website. It can break if Vinted changes them; the bookmark itself keeps working because it loads the bridge script from your server.
 
 ### Upgrading from an earlier version
 

@@ -2,9 +2,10 @@ import Link from "next/link";
 import { redirect } from "next/navigation";
 import { getViewer } from "@/lib/auth";
 import { listOwnedWishlists } from "@/lib/wishlists";
+import { getVintedConnection } from "@/lib/vinted";
 import { WishlistCard } from "@/components/wishlist-card";
 import { GiftIcon, PlusIcon } from "@/components/icons";
-import { InstallBanner } from "@/components/install-banner";
+import { HomeBanners } from "@/components/home-banners";
 
 export const dynamic = "force-dynamic";
 
@@ -15,6 +16,7 @@ export default async function HomePage() {
   if (!viewer) redirect("/shared");
 
   const wishlists = listOwnedWishlists(viewer.id);
+  const vintedConnected = Boolean(getVintedConnection(viewer.id)?.snapshot);
 
   return (
     <div className="container-page pb-20 pt-10 sm:pt-14">
@@ -26,7 +28,7 @@ export default async function HomePage() {
         </Link>
       </div>
 
-      <InstallBanner />
+      <HomeBanners vintedConnected={vintedConnected} />
 
       {wishlists.length > 0 ? (
         <div className="grid grid-cols-1 gap-x-5 gap-y-9 sm:grid-cols-2 lg:grid-cols-3">

@@ -5,7 +5,7 @@ import { Modal } from "./modal";
 
 type ConfirmFormProps = {
   action: (formData: FormData) => void | Promise<void>;
-  hidden: Record<string, string | number>;
+  hidden?: Record<string, string | number>;
   triggerLabel: ReactNode;
   triggerClassName?: string;
   title: string;
@@ -15,7 +15,7 @@ type ConfirmFormProps = {
 
 export function ConfirmForm({
   action,
-  hidden,
+  hidden = {},
   triggerLabel,
   triggerClassName = "btn btn-danger-ghost btn-sm",
   title,
