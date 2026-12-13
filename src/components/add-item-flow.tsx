@@ -255,7 +255,6 @@ export function AddItemFlow({
           value={url}
           onChange={(event) => setUrl(event.target.value)}
           inputMode="url"
-          autoFocus
           className="input"
           placeholder="https://"
           onKeyDown={(event) => {
