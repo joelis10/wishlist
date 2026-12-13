@@ -132,7 +132,10 @@ export function WishlistItems({
   }, [items, deferredSearch, minPrice, maxPrice, sites, sort, preferredCurrency, rates, claimedFilterActive]);
 
   const activeFilters =
-    (minPrice.trim() ? 1 : 0) + (maxPrice.trim() ? 1 : 0) + sites.length;
+    (minPrice.trim() ? 1 : 0) +
+    (maxPrice.trim() ? 1 : 0) +
+    sites.length +
+    (claimedFilterActive ? 1 : 0);
   const hasFiltered = Boolean(search.trim()) || activeFilters > 0 || claimedFilterActive;
   const allRemainingClaimed =
     claimedFilterActive && items.length > 0 && items.every((item) => item.claimed);
@@ -147,6 +150,7 @@ export function WishlistItems({
     setMinPrice("");
     setMaxPrice("");
     setSites([]);
+    setShowClaimed(true);
   }
 
   return (
@@ -175,22 +179,6 @@ export function WishlistItems({
           ) : null}
         </div>
         <div className="flex flex-wrap items-center gap-2">
-          {showClaimedToggle ? (
-            <label className="toolbar-pill inline-flex cursor-pointer items-center gap-2.5 px-3.5 text-muted hover:text-ink">
-              <span className="relative inline-flex h-5 w-9 shrink-0 items-center">
-                <input
-                  type="checkbox"
-                  role="switch"
-                  checked={showClaimed}
-                  onChange={(event) => setShowClaimed(event.target.checked)}
-                  className="peer absolute inset-0 z-10 cursor-pointer opacity-0"
-                />
-                <span className="pointer-events-none absolute inset-0 rounded-full bg-line transition-colors peer-checked:bg-accent" />
-                <span className="pointer-events-none absolute left-0.5 top-0.5 size-4 rounded-full bg-white shadow-sm ring-1 ring-black/10 transition-transform peer-checked:translate-x-4" />
-              </span>
-              Show claimed
-            </label>
-          ) : null}
           <button
             type="button"
             className="btn btn-secondary h-10 px-4 text-[13px]"
@@ -336,6 +324,26 @@ export function WishlistItems({
               />
             </div>
           </div>
+
+          {showClaimedToggle ? (
+            <div>
+              <p className="label">Claimed</p>
+              <label className="flex cursor-pointer items-center justify-between gap-3 rounded-xl border border-line bg-surface px-3 py-2.5 text-sm text-ink">
+                Show claimed
+                <span className="relative inline-flex h-5 w-9 shrink-0 items-center">
+                  <input
+                    type="checkbox"
+                    role="switch"
+                    checked={showClaimed}
+                    onChange={(event) => setShowClaimed(event.target.checked)}
+                    className="peer absolute inset-0 z-10 cursor-pointer opacity-0"
+                  />
+                  <span className="pointer-events-none absolute inset-0 rounded-full bg-line transition-colors peer-checked:bg-accent" />
+                  <span className="pointer-events-none absolute left-0.5 top-0.5 size-4 rounded-full bg-white shadow-sm ring-1 ring-black/10 transition-transform peer-checked:translate-x-4" />
+                </span>
+              </label>
+            </div>
+          ) : null}
 
           <div>
             <p className="label">Site</p>

@@ -1,6 +1,6 @@
 "use client";
 
-import { useMemo, useState } from "react";
+import { useEffect, useMemo, useState } from "react";
 import { useRouter } from "next/navigation";
 import Link from "next/link";
 import { addItemAction } from "@/app/actions/items";
@@ -149,11 +149,31 @@ export function AddItemFlow({
     }
   }
 
+  function openForm(next: ItemFormDefaults) {
+    // Keep the URL step in history so browser Back returns to it instead of
+    // leaving the Add item page.
+    try {
+      window.history.pushState({ wishlistAddStep: "form" }, "");
+    } catch {
+      // ignore
+    }
+    setDefaults(next);
+    setStep("form");
+  }
+
+  useEffect(() => {
+    function onPopState() {
+      setStep("url");
+      setSelectionOpen(false);
+    }
+    window.addEventListener("popstate", onPopState);
+    return () => window.removeEventListener("popstate", onPopState);
+  }, []);
+
   function goManual() {
     setResult(null);
     setSelectionOpen(false);
-    setDefaults(emptyDefaults(url.trim()));
-    setStep("form");
+    openForm(emptyDefaults(url.trim()));
   }
 
   function continueWithSelection() {
@@ -172,9 +192,8 @@ export function AddItemFlow({
       }
     }
     if (selected.image) next.imageUrl = result.candidates.image[choice.image]?.url || "";
-    setDefaults(next);
     setSelectionOpen(false);
-    setStep("form");
+    openForm(next);
   }
 
   if (step === "form") {
@@ -183,7 +202,10 @@ export function AddItemFlow({
         <button
           type="button"
           className="btn btn-ghost btn-sm -ml-2 mb-4"
-          onClick={() => setStep("url")}
+          onClick={() => {
+            if (window.history.state?.wishlistAddStep === "form") window.history.back();
+            else setStep("url");
+          }}
         >
           <ChevronLeftIcon className="size-4" />
           Back

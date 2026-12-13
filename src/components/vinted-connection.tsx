@@ -131,16 +131,18 @@ export function VintedConnectionPanel({
             <li className="flex gap-2">
               <span className={stepNumberClass}>1</span>
               <span className="leading-relaxed">
-                Open your Vinted wishlist{" "}
-                <a
-                  href={favouritesUrl}
-                  target="_blank"
-                  rel="noreferrer"
-                  className="btn btn-vinted btn-sm ml-1 align-middle"
-                >
-                  <VintedIcon className="size-3.5" />
-                  Open Vinted
-                </a>
+                Open your Vinted wishlist.
+                <span className="mt-2 block">
+                  <a
+                    href={favouritesUrl}
+                    target="_blank"
+                    rel="noreferrer"
+                    className="btn btn-vinted btn-sm"
+                  >
+                    <VintedIcon className="size-3.5" />
+                    Open Vinted
+                  </a>
+                </span>
               </span>
             </li>
             <li className="flex gap-2">
@@ -303,7 +305,7 @@ export function VintedConnectionPanel({
           )}
 
           <details className={`${detailsClass} mt-3`}>
-            <summary className={summaryClass}>Want to read the full script?</summary>
+            <summary className={summaryClass}>Want to read the script before copying?</summary>
             <textarea
               id="vinted-bookmarklet"
               readOnly

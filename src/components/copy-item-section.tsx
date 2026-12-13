@@ -29,13 +29,7 @@ export function CopyItemSection({
     ),
   );
 
-  if (targets.length === 0) {
-    return (
-      <p className="text-sm text-muted">
-        You need another wishlist you can edit before you can copy this item.
-      </p>
-    );
-  }
+  if (targets.length === 0) return null;
 
   return (
     <form action={action} className="space-y-3">

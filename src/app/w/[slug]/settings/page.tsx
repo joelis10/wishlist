@@ -52,7 +52,7 @@ export default async function WishlistSettingsPage({ params }: PageProps) {
 
   return (
     <div
-      className="container-page max-w-2xl pb-24 pt-8 sm:pt-10"
+      className="container-page max-w-2xl pb-24 pt-10 sm:pt-14"
       style={accentStyle(wishlist.accentColor)}
     >
       <Link href={`/w/${wishlist.slug}`} className="btn btn-ghost btn-sm -ml-2">
@@ -61,12 +61,12 @@ export default async function WishlistSettingsPage({ params }: PageProps) {
       </Link>
       <h1 className="mt-2 text-3xl">Wishlist settings</h1>
 
-      <section className="mt-9 border-t border-line pt-7">
+      <section className="mt-9">
         <h2 className="mb-5 text-xl">Details</h2>
         <WishlistSettingsForm wishlist={wishlist} />
       </section>
 
-      <section className="mt-12 border-t border-line pt-7">
+      <section className="mt-9 border-t border-line pt-9">
         <h2 className="mb-2 text-xl">Share</h2>
         <p className="mb-4 text-sm leading-relaxed text-muted">
           Anyone with this link can view it. Add someone below for a private share.
@@ -74,7 +74,7 @@ export default async function WishlistSettingsPage({ params }: PageProps) {
         <CopyLink url={absoluteUrl(`/w/${wishlist.slug}`)} title={wishlist.title} />
       </section>
 
-      <section className="mt-12 border-t border-line pt-7">
+      <section className="mt-9 border-t border-line pt-9">
         <h2 className="mb-2 text-xl">People</h2>
         <p className="mb-4 text-sm leading-relaxed text-muted">
           Choose whether someone can view or edit items. Only you can change these settings.
@@ -82,7 +82,7 @@ export default async function WishlistSettingsPage({ params }: PageProps) {
         <ShareManager wishlistId={wishlist.id} shares={shares} />
       </section>
 
-      <section className="mt-12 border-t border-line pt-7">
+      <section className="mt-9 border-t border-line pt-9">
         <h2 className="mb-2 text-xl">Claims</h2>
         <p className="mb-4 text-sm leading-relaxed text-muted">
           Owner view hides claimed items to keep surprises intact. Guest view shows claims the way a
@@ -101,7 +101,7 @@ export default async function WishlistSettingsPage({ params }: PageProps) {
         </div>
       </section>
 
-      <section className="mt-12 border-t border-line pt-7">
+      <section className="mt-9 border-t border-line pt-9">
         <h2 className="mb-2 text-xl">Deleted items</h2>
         <p className="mb-4 text-sm leading-relaxed text-muted">
           Deleted items are hidden from you. Other people with the link can still see them for 14
@@ -110,7 +110,7 @@ export default async function WishlistSettingsPage({ params }: PageProps) {
         <DeletedItemsSection wishlistId={wishlist.id} items={deletedItems} />
       </section>
 
-      <section className="mt-12 border-t border-line pt-7">
+      <section className="mt-9 border-t border-line pt-9">
         <h2 className="mb-2 text-xl">Delete wishlist</h2>
         <p className="mb-4 text-sm text-muted">This removes the wishlist and every item in it.</p>
         <ConfirmForm

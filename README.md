@@ -38,7 +38,7 @@ A small, self-hosted wishlist app. One container, one SQLite database, no extern
 - Approximate display-currency conversions. GBP is the default; guests and signed-in users can choose another currency in Settings. Price filters use the converted value.
 - Light, dark or system theme. Guests keep it in a cookie; signed-in users keep it on their account across devices.
 - Guest claims with a name, plus a spoiler prompt before a wishlist opens. Owners can switch between owner and guest views in the wishlist settings.
-- A **Show claimed** filter in guest view, with claimed items visible by default.
+- A **Show claimed** switch in the filters panel in guest view, with claimed items visible by default.
 - Installable PWA with an install banner and Android share-sheet support. No native Android app is needed. The shared link opens the add flow with a destination wishlist picker.
 - Pull selected items from your Vinted favourites into any wishlist you can edit. Works on phones; no Vinted password or session cookie is stored.
 - Web Push registration, a test notification and direct-share notifications.
@@ -74,7 +74,7 @@ If you expose the container directly, set `APP_PORT` and use `http://server-ip:3
 - Open an item editor to copy the item to another wishlist you own or can edit. The item's details are copied, but its claim status is not. You will get a warning before creating an item with a duplicate name.
 - On the first visit to a wishlist, guests are asked whether it belongs to them. Owners get a spoiler-free view; buyers see claims.
 - Claiming an item requires a name so other guests know it has been bought. Claims are atomic: two people cannot claim the same item.
-- The **Claims** section in Wishlist settings switches your view between **Owner** and **Guest**. Guest view shows which items have been claimed, but asks for confirmation before switching. The **Show claimed** filter appears only in guest view and defaults to on.
+- The **Claims** section in Wishlist settings switches your view between **Owner** and **Guest**. Guest view shows which items have been claimed, but asks for confirmation before switching. The **Show claimed** switch appears in the filters panel only in guest view and defaults to on.
 - Deleting an item hides it from the owner. Other people with the link can still see it for 14 days, marked as deleted. The owner can restore it or delete it permanently under **Wishlist settings → Deleted items**.
 - Item descriptions are replaced on the card by a custom note when one exists. **View item** opens the full note, description and a link to the original page.
 

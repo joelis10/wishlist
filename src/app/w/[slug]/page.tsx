@@ -16,6 +16,7 @@ import { ShareWishlistButton } from "@/components/share-wishlist-button";
 import { ClaimsToggle } from "@/components/claims-toggle";
 import { SpoilerGate } from "@/components/spoiler-gate";
 import { WishlistItems } from "@/components/wishlist-items";
+import { VintedImportToast } from "@/components/vinted-import-toast";
 
 export const dynamic = "force-dynamic";
 
@@ -175,26 +176,11 @@ export default async function WishlistPage({ params, searchParams }: PageProps) 
       </div>
 
       {notice.imported || notice.skipped || notice.capped ? (
-        <div className="mt-6 flex items-start justify-between gap-3 rounded-xl border border-line bg-raised/70 px-3.5 py-3 text-sm">
-          <p className="leading-relaxed text-ink">
-            {[
-              notice.imported
-                ? `Added ${notice.imported} item${notice.imported === "1" ? "" : "s"} from Vinted.`
-                : null,
-              notice.skipped ? `${notice.skipped} already here.` : null,
-              notice.capped ? `${notice.capped} not added because the wishlist is full.` : null,
-            ]
-              .filter(Boolean)
-              .join(" ")}
-          </p>
-          <Link
-            href={`/w/${wishlist.slug}`}
-            className="shrink-0 text-lg leading-none text-muted hover:text-ink"
-            aria-label="Dismiss"
-          >
-            ×
-          </Link>
-        </div>
+        <VintedImportToast
+          added={Number(notice.imported ?? 0)}
+          skipped={Number(notice.skipped ?? 0)}
+          capped={Number(notice.capped ?? 0)}
+        />
       ) : null}
 
       <div className="mt-8 border-t border-line pt-6">
