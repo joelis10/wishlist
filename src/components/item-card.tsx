@@ -230,7 +230,11 @@ export const ItemCard = memo(function ItemCard({
         <Modal
           open={viewOpen}
           onClose={() => setViewOpen(false)}
-          title={<span className="line-clamp-2">{item.title}</span>}
+          title={
+            <span className={`line-clamp-4 ${item.title.length > 40 ? "text-lg" : ""}`}>
+              {item.title}
+            </span>
+          }
           footer={
             <div className="flex justify-end">
               <button type="button" className="btn btn-secondary" onClick={() => setViewOpen(false)}>

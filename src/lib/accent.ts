@@ -18,18 +18,32 @@ function luminance(r: number, g: number, b: number): number {
   return 0.2126 * channel(r) + 0.7152 * channel(g) + 0.0722 * channel(b);
 }
 
-/** Returns scoped CSS variables for a wishlist's custom accent. */
-export function accentStyle(color: string | null | undefined): CSSProperties | undefined {
+export type AccentValue = {
+  accent: string;
+  ink: string;
+};
+
+/** Returns the RGB triple and matching ink colour for a custom accent. */
+export function accentValue(color: string | null | undefined): AccentValue | null {
   const normalized = normalizeAccentColor(color);
-  if (!normalized) return undefined;
+  if (!normalized) return null;
 
   const r = parseInt(normalized.slice(1, 3), 16);
   const g = parseInt(normalized.slice(3, 5), 16);
   const b = parseInt(normalized.slice(5, 7), 16);
-  const ink = luminance(r, g, b) > 0.48 ? "36 30 26" : "255 255 255";
+  return {
+    accent: `${r} ${g} ${b}`,
+    ink: luminance(r, g, b) > 0.48 ? "36 30 26" : "255 255 255",
+  };
+}
+
+/** Returns scoped CSS variables for a wishlist's custom accent. */
+export function accentStyle(color: string | null | undefined): CSSProperties | undefined {
+  const value = accentValue(color);
+  if (!value) return undefined;
 
   return {
-    "--accent": `${r} ${g} ${b}`,
-    "--accent-ink": ink,
+    "--accent": value.accent,
+    "--accent-ink": value.ink,
   } as CSSProperties;
 }

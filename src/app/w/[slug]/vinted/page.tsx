@@ -3,10 +3,10 @@ import { notFound, redirect } from "next/navigation";
 import { importVintedItemsAction } from "@/app/actions/vinted";
 import { ChevronLeftIcon } from "@/components/icons";
 import { VintedPicker, type PickerItem } from "@/components/vinted-picker";
+import { WishlistAccent } from "@/components/wishlist-accent";
 import { requireViewer } from "@/lib/auth";
 import { accentStyle } from "@/lib/accent";
-import { getVintedConnection, isVintedSnapshotStale, listImportedSourceIds } from "@/lib/vinted";
-import { getWishlistAccess, getWishlistBySlug } from "@/lib/wishlists";
+import { getVintedConnection, isVintedSnapshotStale, listImportedSourceIds } from "@/lib/vinted";import { getWishlistAccess, getWishlistBySlug } from "@/lib/wishlists";
 
 export const dynamic = "force-dynamic";
 
@@ -55,6 +55,7 @@ export default async function VintedPickerPage({ params, searchParams }: PagePro
       className="container-page max-w-2xl pb-12 pt-6 sm:pt-8"
       style={accentStyle(wishlist.accentColor)}
     >
+      <WishlistAccent color={wishlist.accentColor} />
       <Link href={`/w/${wishlist.slug}`} className="btn btn-ghost btn-sm -ml-2">
         <ChevronLeftIcon className="size-4" />
         {wishlist.title}

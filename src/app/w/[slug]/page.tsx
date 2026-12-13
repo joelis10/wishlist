@@ -17,6 +17,7 @@ import { ClaimsToggle } from "@/components/claims-toggle";
 import { SpoilerGate } from "@/components/spoiler-gate";
 import { WishlistItems } from "@/components/wishlist-items";
 import { VintedImportToast } from "@/components/vinted-import-toast";
+import { WishlistAccent } from "@/components/wishlist-accent";
 
 export const dynamic = "force-dynamic";
 
@@ -110,6 +111,7 @@ export default async function WishlistPage({ params, searchParams }: PageProps) 
 
   return (
     <div className="container-page pb-20 pt-6 sm:pt-8" style={accentStyle(wishlist.accentColor)}>
+      <WishlistAccent color={wishlist.accentColor} />
       {wishlist.imagePath ? (
         <div className="aspect-[16/10] w-full overflow-hidden rounded-2xl border border-line bg-raised sm:w-1/2">
           {/* eslint-disable-next-line @next/next/no-img-element */}

@@ -9,6 +9,7 @@ import { ChevronLeftIcon } from "@/components/icons";
 import { CopyItemSection } from "@/components/copy-item-section";
 import { DeleteItemForm } from "@/components/delete-item-form";
 import { ItemForm } from "@/components/item-form";
+import { WishlistAccent } from "@/components/wishlist-accent";
 
 export const dynamic = "force-dynamic";
 
@@ -48,6 +49,7 @@ export default async function EditItemPage({ params }: PageProps) {
       className="container-page max-w-2xl pb-20 pt-8 sm:pt-10"
       style={accentStyle(access.wishlist.accentColor)}
     >
+      <WishlistAccent color={access.wishlist.accentColor} />
       <Link href={`/w/${slug}`} className="btn btn-ghost btn-sm -ml-2">
         <ChevronLeftIcon className="size-4" />
         {access.wishlist.title}

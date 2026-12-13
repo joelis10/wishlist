@@ -14,6 +14,7 @@ import { ConfirmForm } from "@/components/confirm-form";
 import { CopyLink } from "@/components/copy-link";
 import { ShareManager } from "@/components/share-manager";
 import { WishlistSettingsForm } from "@/components/wishlist-settings-form";
+import { WishlistAccent } from "@/components/wishlist-accent";
 import { accentStyle } from "@/lib/accent";
 
 export const dynamic = "force-dynamic";
@@ -55,6 +56,7 @@ export default async function WishlistSettingsPage({ params }: PageProps) {
       className="container-page max-w-2xl pb-24 pt-10 sm:pt-14"
       style={accentStyle(wishlist.accentColor)}
     >
+      <WishlistAccent color={wishlist.accentColor} />
       <Link href={`/w/${wishlist.slug}`} className="btn btn-ghost btn-sm -ml-2">
         <ChevronLeftIcon className="size-4" />
         {wishlist.title}
