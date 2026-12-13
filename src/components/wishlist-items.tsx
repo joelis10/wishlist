@@ -178,10 +178,10 @@ export function WishlistItems({
             </button>
           ) : null}
         </div>
-        <div className="flex flex-wrap items-center gap-2">
+        <div className="flex w-full gap-2 sm:w-auto sm:flex-wrap sm:items-center">
           <button
             type="button"
-            className="btn btn-secondary h-10 px-4 text-[13px]"
+            className="btn btn-secondary h-10 flex-1 px-4 text-[13px] sm:flex-none sm:w-auto"
             onClick={() => setFiltersOpen(true)}
           >
             <FilterIcon className="size-4" />
@@ -195,7 +195,7 @@ export function WishlistItems({
           <select
             value={sort}
             onChange={(event) => setSort(event.target.value as SortKey)}
-            className="toolbar-pill w-auto cursor-pointer appearance-none py-0 pl-3.5 pr-10 outline-none"
+            className="toolbar-pill flex-[2] cursor-pointer appearance-none py-0 pl-3.5 pr-10 outline-none sm:flex-none sm:w-auto"
             aria-label="Sort items"
           >
             <option value="newest">Newest first</option>

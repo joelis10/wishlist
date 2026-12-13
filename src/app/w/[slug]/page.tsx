@@ -183,7 +183,7 @@ export default async function WishlistPage({ params, searchParams }: PageProps) 
         />
       ) : null}
 
-      <div className="mt-8 border-t border-line pt-6">
+      <div className="mt-8 pt-6">
         <WishlistItems
           wishlistId={wishlist.id}
           wishlistSlug={wishlist.slug}
