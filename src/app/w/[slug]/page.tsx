@@ -126,6 +126,26 @@ export default async function WishlistPage({ params, searchParams }: PageProps) 
         <div className="flex flex-col gap-4 sm:flex-row sm:items-start sm:justify-between">
           <div className="min-w-0">
             <h1 className="text-3xl leading-tight sm:text-4xl">{wishlist.title}</h1>
+            <div className="mt-1.5 flex flex-wrap items-center gap-x-4 gap-y-1 text-[13px] text-muted">
+              <span className="inline-flex items-center gap-1.5">
+                <UserIcon className="size-3.5" />
+                by {wishlist.ownerUsername}
+              </span>
+              {end ? (
+                <span className="inline-flex items-center gap-1.5">
+                  <CalendarIcon className="size-3.5" />
+                  {ended ? "Ended" : "Ends"} {end.date} · {end.relative}
+                  {end.recurrence !== "none" ? ` · repeats ${end.recurrence}` : ""}
+                </span>
+              ) : null}
+              {!access.isOwner && claimsMode !== "unknown" ? (
+                <ClaimsToggle
+                  wishlistId={wishlist.id}
+                  wishlistSlug={wishlist.slug}
+                  showClaims={showClaims}
+                />
+              ) : null}
+            </div>
             {wishlist.description ? (
               <p className="prose-quiet mt-2 max-w-2xl text-[15px]">{wishlist.description}</p>
             ) : null}
@@ -156,23 +176,6 @@ export default async function WishlistPage({ params, searchParams }: PageProps) 
             ) : null}
           </div>
         </div>
-
-        <div className="mt-3 flex flex-wrap items-center gap-x-4 gap-y-1 text-[13px] text-muted">
-          <span className="inline-flex items-center gap-1.5">
-            <UserIcon className="size-3.5" />
-            by {wishlist.ownerUsername}
-          </span>
-          {end ? (
-            <span className="inline-flex items-center gap-1.5">
-              <CalendarIcon className="size-3.5" />
-              {ended ? "Ended" : "Ends"} {end.date} · {end.relative}
-              {end.recurrence !== "none" ? ` · repeats ${end.recurrence}` : ""}
-            </span>
-          ) : null}
-          {!access.isOwner && claimsMode !== "unknown" ? (
-            <ClaimsToggle wishlistId={wishlist.id} wishlistSlug={wishlist.slug} showClaims={showClaims} />
-          ) : null}
-        </div>
       </div>
 
       {notice.imported || notice.skipped || notice.capped ? (
@@ -183,7 +186,7 @@ export default async function WishlistPage({ params, searchParams }: PageProps) 
         />
       ) : null}
 
-      <div className="mt-8 pt-6">
+      <div className="mt-6 pt-3">
         <WishlistItems
           wishlistId={wishlist.id}
           wishlistSlug={wishlist.slug}
