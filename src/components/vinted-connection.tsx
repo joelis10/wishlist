@@ -234,7 +234,8 @@ export function VintedConnectionPanel({
                 <span className={stepNumberClass}>2</span>
                 <span className="leading-relaxed">
                   Save this page as a bookmark. You can usually do this by tapping the three dots in
-                  the top or bottom corners, then tapping the star icon.
+                  the top or bottom corners, then tapping the star icon. If you have Wishlist
+                  installed as an app, you&apos;ll need to first open Chrome or Safari.
                 </span>
               </li>
               <li className="flex gap-2">
