@@ -156,7 +156,7 @@ export function WishlistItems({
   return (
     <section>
       <h2 className="sr-only">Items</h2>
-      <div className="flex flex-col gap-2.5 sm:flex-row sm:items-center">
+      <div className="sticky top-0 z-20 -mx-4 flex flex-col gap-2.5 bg-bg/85 px-4 py-2 backdrop-blur-[10px] sm:-mx-6 sm:flex-row sm:items-center sm:px-6">
         <div className="relative flex-1">
           <SearchIcon className="pointer-events-none absolute left-3.5 top-1/2 size-4 -translate-y-1/2 text-muted" />
           <input

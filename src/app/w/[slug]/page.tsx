@@ -122,11 +122,7 @@ export default async function WishlistPage({ params, searchParams }: PageProps) 
         </div>
       ) : null}
 
-      <div
-        className={`sticky top-0 z-20 -mx-4 bg-bg/85 px-4 pb-3 pt-3 backdrop-blur-[10px] sm:-mx-6 sm:px-6 ${
-          wishlist.imagePath ? "mt-5" : "mt-1"
-        }`}
-      >
+      <div className={wishlist.imagePath ? "mt-5" : "mt-1"}>
         <div className="flex flex-col gap-4 sm:flex-row sm:items-start sm:justify-between">
           <div className="min-w-0">
             <h1 className="text-3xl leading-tight sm:text-4xl">{wishlist.title}</h1>
